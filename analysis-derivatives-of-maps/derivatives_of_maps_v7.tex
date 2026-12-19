@@ -1,0 +1,1558 @@
+% Lecture Notes in Mathematics and Physics
+% Single UTF-8 source; compile with pdfLaTeX, two or three passes.
+% All figures are drawn with TikZ; bibliography is internal.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,bm,upgreek}
+\usepackage[margin=2.45cm,headheight=15pt]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,calc}
+\usepackage{booktabs,caption,fancyhdr,xcolor,url,needspace,placeins,tabularx,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\serie}{Lecture Notes in Mathematics and Physics}
+\newcommand{\tituloNota}{Derivatives of Maps}
+\newcommand{\subtituloNota}{Fréchet Differentiability, the Jacobian, and Differential Operators}
+\newcommand{\autorNota}{Osvaldo L. Santos-Pereira}
+\newcommand{\afiliacaoNota}{Institute of Physics, Federal University of Rio de Janeiro}
+\newcommand{\emailNota}{\href{mailto:olsp@if.ufrj.br}{olsp@if.ufrj.br}}
+\newcommand{\orcidNota}{\href{https://orcid.org/0000-0003-2231-517X}{0000-0003-2231-517X}}
+\newcommand{\dataNota}{December 2, 2026}
+\hypersetup{pdftitle={Derivatives of Maps: Fréchet Differentiability, the Jacobian, and Differential Operators},pdfauthor={Osvaldo L. Santos-Pereira},pdfsubject={Multivariable differential calculus},pdfkeywords={total derivative, Fréchet derivative, Jacobian matrix, chain rule, tensors, gradient, divergence, curl}}
+
+\numberwithin{equation}{section}
+\newtheorem{teorema}{Theorem}[section]
+\newtheorem{proposicao}[teorema]{Proposition}
+\newtheorem{lema}[teorema]{Lemma}
+\newtheorem{corolario}[teorema]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definicaoInterna}[teorema]{Definition}
+\newenvironment{definicao}[1][]{%
+  \begin{definicaoInterna}[#1]\pushQED{\qed}%
+  \renewcommand{\qedsymbol}{\ensuremath{\lozenge}}%
+}{\popQED\end{definicaoInterna}}
+\newtheorem{exemplo}[teorema]{Example}
+\newtheorem{exercicio}[teorema]{Exercise}
+
+\theoremstyle{remark}
+\newtheorem{observacao}[teorema]{Remark}
+
+\newenvironment{solucao}{\begin{proof}[Solution]}{\end{proof}}
+\newcommand{\vet}[1]{\mathbf{#1}}
+\newcommand{\curva}{\bm{\upgamma}}
+\newcommand{\mat}[1]{\mathrm{#1}}
+\newcommand{\op}[1]{\mathrm{#1}}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\Mat}{\mathcal M}
+\newcommand{\Anti}{\mathcal A}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\diag}{diag}
+
+\definecolor{ink}{HTML}{182B3A}
+\definecolor{accent}{HTML}{335B78}
+\definecolor{muted}{HTML}{627480}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\tituloNota}
+\fancyfoot[L]{\small\autorNota}
+\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{primeira}{\fancyhf{}\fancyfoot[L]{\small\autorNota}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{.18em}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}\setlength{\abovedisplayshortskip}{4pt plus 2pt}\setlength{\belowdisplayshortskip}{4pt plus 2pt}}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\presec}[1]{\phantomsection\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\perfil}[2]{\href{#2}{#1}}
+\newcommand{\coverline}{\par\noindent{\color{accent}\rule{\linewidth}{.65pt}}\par}
+
+\newcommand{\desenhoCapa}{%
+\begin{tikzpicture}[x=1.42cm,y=1.42cm,>=Latex,font=\small]
+  \draw[step=.5,black!9,very thin] (-3.5,-1.5) grid (4.5,4.5);
+  \draw[->,ink,thin] (-3.6,0)--(4.7,0) node[below] {$x$};
+  \draw[->,ink,thin] (0,-1.6)--(0,4.65) node[left] {$y$};
+  \foreach \x in {-3,-2,-1,1,2,3,4}{\draw[ink!65] (\x,.07)--(\x,-.07);}
+  \foreach \y in {1,2,3,4}{\draw[ink!65] (.07,\y)--(-.07,\y);}
+  \draw[accent,line width=1.25pt,domain=-3.5:4.5,samples=100,smooth] plot (\x,{.2*\x*\x});
+  \draw[ink,line width=.85pt,domain=-.9:3.58] plot (\x,{.8*\x-.8});
+  \coordinate (A) at (2,.8); \coordinate (B) at (3.5,2.45); \coordinate (T) at (3.5,2);
+  \draw[muted,densely dashed] (2,0)--(A) (3.5,0)--(B) (A)--(3.5,.8);
+  \draw[muted,line width=.7pt,<->] (2,.38)--node[fill=white,inner sep=2pt] {$h$}(3.5,.38);
+  \draw[muted,densely dashed] (3.5,2)--(3.75,2) (3.5,2.45)--(3.75,2.45) (3.5,.8)--(3.75,.8);
+  \draw[accent,line width=1pt,<->] (3.75,2)--node[right,fill=white,inner sep=2pt] {$r(h)$}(3.75,2.45);
+  \draw[ink,thin,<->] (3.75,.8)--node[right,fill=white,inner sep=1.8pt] {$\op{D}f(a)h$}(3.75,2);
+  \fill[ink] (A) circle[radius=2.3pt];
+  \fill[accent] (B) circle[radius=2.2pt];
+  \fill[ink] (T) circle[radius=1.8pt];
+  \node[below=4pt,fill=white,inner sep=1pt] at (2,0) {$a$};
+  \node[below=4pt,fill=white,inner sep=1pt] at (3.5,0) {$a+h$};
+  \node[accent,anchor=west,fill=white,inner sep=2pt] at (3.1,3.65) {$y=f(x)$};
+  \node[ink,anchor=west,fill=white,inner sep=2pt] at (-3.25,-.98) {$y=f(a)+\op{D}f(a)(x-a)$};
+  \draw[ink!60,->,thin] (-.7,-.73)--(.45,-.44);
+  
+\end{tikzpicture}%
+}
+
+
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\scshape\color{accent}\serie}\par
+\coverline
+\vspace*{1.15cm}
+\begin{center}
+{\fontsize{32}{38}\selectfont\bfseries\color{ink}\tituloNota\par}
+\vspace{.32cm}
+{\Large\subtituloNota\par}
+\vspace{1.0cm}
+\desenhoCapa\par
+\vspace{.32cm}
+{\color{ink}\[f(a+h)=f(a)+\op{D}f(a)h+r(h).\]}
+{\small\color{muted}The derivative as a local linear approximation.}\par
+\end{center}
+\vfill
+\coverline
+\begin{center}
+{\Large\autorNota}\\[.18cm]
+{\small\afiliacaoNota}\\[.08cm]
+{\small\emailNota}\\[.08cm]{\small Open Researcher and Contributor ID (ORCID): \orcidNota}\\[.30cm]
+{\small\dataNota}
+\end{center}
+\clearpage
+
+\thispagestyle{empty}
+\noindent{\small\scshape\color{accent}\serie}\par
+\coverline
+\vspace{.9cm}
+{\huge\bfseries\color{ink}About the Author\par}
+\vspace{.45cm}
+{\Large\autorNota\par}
+\smallskip
+{\small\afiliacaoNota\par\emailNota\par}
+\vspace{.45cm}
+He holds a doctorate in physics from the Federal University of Rio de Janeiro (UFRJ), where he is currently conducting postdoctoral research in physics. He holds master's and bachelor's degrees in physics from the State University of Campinas (Unicamp), a Master of Business Administration (MBA) in Big Data and Analytics from the University of São Paulo, ``Luiz de Queiroz'' College of Agriculture (USP/ESALQ), and a postgraduate qualification in quantum computing from the National Service for Industrial Training (SENAI), at the Integrated Manufacturing and Technology Center (CIMATEC; Centro Integrado de Manufatura e Tecnologia). His research interests include general relativity, cosmology, computational physics, econophysics, and quantum computing. He conducts research in pure and applied mathematics, including algebra, analytic number theory, partial differential equations, and Lie group symmetries of differential equations. He also works in data science, artificial intelligence, consulting, and science education.
+% TODO: verify the official English expansion of CIMATEC before publication.
+
+\vspace{.48cm}
+{\large\bfseries\color{ink}Research identification and profiles}\par
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}
+\toprule
+ORCID & \orcidNota\\[3pt]
+Lattes CV (Lattes Platform) & \perfil{6730251976463283}{https://lattes.cnpq.br/6730251976463283}\\[3pt]
+Google Scholar & \perfil{Publications and citations}{https://scholar.google.com/citations?user=HIZp0X8AAAAJ\&hl=en}\\[3pt]
+ResearchGate & \perfil{Osvaldo Santos-Pereira}{https://www.researchgate.net/profile/Osvaldo-Santos-Pereira}\\
+\bottomrule
+\end{tabularx}
+
+\vspace{.48cm}
+{\large\bfseries\color{ink}Science communication, education, and professional profiles}\par
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}
+\toprule
+Personal website & \perfil{ozsp12.github.io}{https://ozsp12.github.io/}\\[3pt]
+YouTube (Education) & \perfil{@ozlsp12}{https://www.youtube.com/@ozlsp12}\\[3pt]
+YouTube (Research) & \perfil{@olsp1982}{https://www.youtube.com/@olsp1982}\\[3pt]
+LinkedIn & \perfil{/in/ozsp12}{https://www.linkedin.com/in/ozsp12}\\[3pt]
+GitHub & \perfil{ozsp12}{https://github.com/ozsp12}\\[3pt]
+Substack & \perfil{@olsp1982}{https://substack.com/@olsp1982}\\[3pt]
+Medium & \perfil{@ozsp12}{https://medium.com/@ozsp12}\\[3pt]
+X & \perfil{@ozsp12}{https://x.com/ozsp12}\\[3pt]
+TikTok & \perfil{@ozsp12}{https://www.tiktok.com/@ozsp12}\\
+\bottomrule
+\end{tabularx}
+\vfill
+\coverline
+\clearpage
+
+
+% Overview, contents, and glossary.
+\thispagestyle{primeira}
+\presec{Overview}
+The derivative of a real function of one variable describes the slope of its tangent line. In arbitrary dimensions, differentiation yields an affine approximation to a map, whose linear part is the total derivative. This lecture note is intended for second-year undergraduates who have completed a first course in linear algebra and multivariable calculus. Section~\ref{sec:prelim} reviews linear maps, matrices, changes of basis, limits, partial derivatives, and tensors. Section~\ref{sec:derivadas} establishes Fréchet differentiability, the representation of the total derivative by the Jacobian matrix, the chain rule, and the second derivative. Section~\ref{sec:operadores} develops the gradient, divergence, and curl. Appendix~\ref{app:integration} reviews integration; Appendix~\ref{app:answers} supplies answers and hints for the exercises. For further study, see \citep{rudin,hubbard,spivak,munkres,lee}; a Portuguese-language treatment is \citep{lima}.
+
+Vectors are set in upright bold type, as in $\vet{x}$; matrices and operators in upright type, as in $\mat{A}$ and $\op{D}$; and scalars in italics, as in $x_i$. The differential symbol $\mathrm{d}$ is upright. The canonical bases and the Euclidean inner product are assumed unless specified otherwise. The glossary collects the principal notation.
+
+\subsection*{Central result}
+\noindent\textbf{Representation of the total derivative.} Let $U\subset\R^n$ be open, $\vet{a}\in U$, and $\vet{f}:U\to\R^m$. If a linear map $\op{T}:\R^n\to\R^m$ satisfies
+\[
+\lim_{\vet{h}\to0}\frac{\norm{\vet{f}(\vet{a}+\vet{h})-\vet{f}(\vet{a})-\op{T}\vet{h}}}{\norm{\vet{h}}}=0,
+\]
+then $\op{T}$ is unique, all partial derivatives $\partial f_i/\partial x_j(\vet{a})$ exist, and its canonical matrix satisfies
+\[
+[\op{T}]_{ij}=\pd{f_i}{x_j}(\vet{a}),\qquad 1\le i\le m,\quad 1\le j\le n.
+\]
+This statement is proved as Theorem~\ref{teo:central} in Section~\ref{sec:derivadas}. It connects the intrinsic linear approximation with a coordinate representation that can be computed componentwise.
+
+\medskip
+\noindent\textbf{Keywords:} total derivative; Fréchet derivative; Jacobian matrix; chain rule; tensors; gradient; divergence; curl.
+\clearpage
+
+{\hypersetup{linkcolor=black}\tableofcontents}
+\clearpage
+
+\presec{Glossary}
+The following notation is used throughout the note. Scalars are italic, vectors upright and bold, and matrices and operators upright. Bases are canonical and the inner product is Euclidean unless stated otherwise.\par
+\medskip
+\begingroup\small\noindent\renewcommand{\arraystretch}{1.06}%
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{Notation} & \textbf{Meaning}\\
+\midrule
+Vector & $\vet{x},\vet{v}$ & Upright bold type; scalar components in italics.\\
+Matrix & $\mat{A}$ & Upright type; scalar entries $a_{ij}$.\\
+Operator & $\op{D}$ & Upright type; named operators include $\Div$ and $\curl$.\\
+Euclidean space & $\R^n$ & Real $n$-dimensional space with its usual inner product.\\
+Open set & $U\subset\R^n$ & Contains a neighborhood of each of its points.\\
+Canonical basis & $\vet{e}_1,\ldots,\vet{e}_n$ & Unit coordinate vectors.\\
+Map & $\vet{f}:U\to\R^m$ & Function with $m$ real components.\\
+Euclidean norm & $\norm{\vet{v}}$ & Length of the vector $\vet{v}$.\\
+Linear map & $\op{T}\in\Lin(\R^n,\R^m)$ & Preserves addition and scalar multiplication.\\
+Operator norm & $\norm{\op{T}}$ & Supremum of $\norm{\op{T}\vet{h}}$ over unit vectors $\vet{h}$.\\
+Partial derivative & $\partial_{x_j}f_i$ & Derivative of a component along $\vet{e}_j$.\\
+Total derivative & $\op{D}\vet{f}(\vet{a})$ & Linear map giving the first-order approximation.\\
+Differentiability & $\vet{f}$ at $\vet{a}$ & Linear approximation with error $o(\norm{\vet{h}})$.\\
+Jacobian matrix & $\mat{J}_{\vet f}(\vet{a})$ & Canonical $m\times n$ matrix of the derivative.\\
+Remainder & $\vet{r}(\vet{h})=o(\norm{\vet{h}})$ & Error divided by $\norm{\vet{h}}$ tends to zero in norm.\\
+Continuously differentiable & $C^1(U,\R^m)$ & Maps whose first partial derivatives are continuous.\\
+Second derivative & $\op{D}^2f(\vet{a})$ & Bilinear second derivative; matrix is the Hessian for a scalar function.\\
+Gradient & $\nabla\varphi$ & Vector associated with a scalar differential by the inner product.\\
+Divergence & $\Div\vet{F}$ & Trace of the derivative of a vector field.\\
+Symmetric and antisymmetric parts & $\mat{S}_{\vet F},\mat{A}_{\vet F}$ & Half the sum and half the difference of the Jacobian and its transpose in an orthonormal basis.\\
+Curl & $\nabla\times\vet{F}$ & Axial vector associated with the antisymmetric part in three dimensions.\\
+Transpose & $\mat{A}^{\mathsf T}$ & Matrix obtained by exchanging rows and columns.\\
+Ordered basis & $\mathcal B=(\vet{b}_i)$ & Linearly independent spanning family.\\
+Change of basis & $\mat{P}$ & Converts new coordinates to old coordinates.\\
+Covector and dual basis & $\omega\in V^*,\ (\theta^i)$ & Linear functional and basis dual to $(\vet{e}_i)$.\\
+Tensor of type $(r,s)$ & $\mathcal T^r_s(V)$ & Multilinear map on $r$ covectors and $s$ vectors.\\
+Tensor product & $V\otimes W$ & Space generated by simple tensors subject to bilinearity.\\
+Commutator & $[\mat{A},\mat{B}]$ & Difference $\mat{A}\mat{B}-\mat{B}\mat{A}$.\\
+Line integral & $\int_C f\,\mathrm{d}s$ & Integral of a scalar function along a curve.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\clearpage
+
+\section{Mathematical preliminaries}\label{sec:prelim}
+This section reviews the tools required to define and represent the total derivative. We begin with vector spaces, linear independence, bases, linear maps, matrix operations, and coordinate changes. We then review limits, continuity, partial differentiation, and the chain rule along a curve. Finally, we introduce multilinear algebra, distinguishing vectors, covectors, and tensors and deriving their transformation laws. The integration material is collected in Appendix~\ref{app:integration}. For background in linear algebra and calculus, see \citep{limaalgebra,axler,apostol,greub,hubbard}.
+
+\subsection{Linear algebra}\label{sub:algebra}
+Linear algebra studies vector spaces and maps preserving their operations. The coordinate representation of differentiation depends on the distinction between an abstract linear map and its matrix in specified bases.
+
+\subsubsection{Vector spaces, linear independence, and bases}\label{subsub:bases}
+A real vector space $V$ is a set equipped with vector addition and multiplication by real scalars. Addition is associative and commutative, has a zero vector $\vet{0}$, and every vector has an additive inverse. Scalar multiplication satisfies $\alpha(\beta\vet{v})=(\alpha\beta)\vet{v}$ and $1\vet{v}=\vet{v}$, and it distributes over vector addition and over scalar addition. The space $\R^n$ consists of real $n$-tuples, with operations defined componentwise. For $\vet{x},\vet{y}\in\R^n$ and $\alpha\in\R$,
+\begin{equation}\label{eq:pre-operacoes}
+(\vet{x}+\vet{y})_i=x_i+y_i,\qquad (\alpha\vet{x})_i=\alpha x_i,\qquad i=1,\ldots,n.
+\end{equation}
+A linear combination of $\vet{v}_1,\ldots,\vet{v}_k\in V$ has the form $\sum_{i=1}^k\alpha_i\vet{v}_i$, with $\alpha_i\in\R$. The set of all such combinations is the subspace $\spn\{\vet{v}_1,\ldots,\vet{v}_k\}$. To represent a vector uniquely by its coefficients, we require linear independence.
+
+\begin{definicao}[Linear independence]\label{def:pre-li}
+The vectors $\vet{v}_1,\ldots,\vet{v}_k$ are linearly independent if
+\begin{equation}\label{eq:pre-li}
+\sum_{i=1}^k\alpha_i\vet{v}_i=\vet{0}\quad\Longrightarrow\quad\alpha_1=\cdots=\alpha_k=0.
+\end{equation}
+If a zero linear combination exists with at least one nonzero coefficient, the vectors are linearly dependent.
+\end{definicao}
+No member of an independent family can be expressed as a linear combination of the others. When the family also spans the entire space, it determines a coordinate system.
+
+\begin{definicao}[Basis]\label{def:pre-base}
+An ordered basis $\mathcal B=(\vet{b}_1,\ldots,\vet{b}_n)$ of a finite-dimensional real vector space $V$ is a linearly independent family that spans $V$.
+\end{definicao}
+The next proposition establishes that the coordinate map is well-defined.
+
+\begin{proposicao}[Uniqueness of coordinates]\label{prop:coordinates}
+For an ordered basis $\mathcal B$, every $\vet{v}\in V$ has the unique representation
+\begin{equation}\label{eq:pre-coord}
+\vet{v}=\sum_{i=1}^n v^i\vet{b}_i,\qquad [\vet{v}]_{\mathcal B}=\begin{pmatrix}v^1\\\vdots\\v^n\end{pmatrix}.
+\end{equation}
+Here $[\vet{v}]_{\mathcal B}$ is the coordinate column of $\vet{v}$.
+\end{proposicao}
+\begin{proof}
+Spanning guarantees existence. Subtracting two representations of $\vet{v}$ gives a zero linear combination of the basis vectors; linear independence forces each coefficient difference to vanish.
+\end{proof}
+The invariance of the number of elements of a finite basis is a theorem of linear algebra (see \citep{axler}). This number defines $\dim V=n$. The canonical basis $\mathcal E=(\vet{e}_1,\ldots,\vet{e}_n)$ of $\R^n$ consists of vectors with a single unit coordinate. In this basis we conventionally use lower indices,
+\begin{equation}\label{eq:pre-base}
+\vet{x}=\sum_{j=1}^{n}x_j\vet{e}_j=\begin{pmatrix}x_1&\cdots&x_n\end{pmatrix}^{\mathsf T}.
+\end{equation}
+Upper and lower tensor indices are distinguished in Section~\ref{sub:tensores}. The following example compares two coordinate systems in the plane.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[Independence and spanning the plane]\label{ex:pre-bases}
+Determine whether $\mathcal B=(\vet{b}_1,\vet{b}_2)$, with $\vet{b}_1=(1,1)^{\mathsf T}$ and $\vet{b}_2=(1,-1)^{\mathsf T}$, is a basis of $\R^2$, and find the coordinates of $\vet{v}=(3,1)^{\mathsf T}$ in this basis.
+\end{exemplo}
+\begin{solucao}
+The equation $\alpha\vet{b}_1+\beta\vet{b}_2=\vet{0}$ gives the system
+\begin{equation}\label{eq:pre-li-ex}
+\alpha+\beta=0,\qquad \alpha-\beta=0.
+\end{equation}
+Adding and subtracting the two equations yields $\alpha=\beta=0$. For an arbitrary vector $(x,y)^{\mathsf T}$, the system $\alpha+\beta=x$, $\alpha-\beta=y$ has solution $\alpha=(x+y)/2$, $\beta=(x-y)/2$. Thus the family also spans $\R^2$. For the given vector,
+\begin{equation}\label{eq:pre-coord-ex}
+\vet{v}=2\vet{b}_1+\vet{b}_2,\qquad [\vet{v}]_{\mathcal B}=\begin{pmatrix}2\\1\end{pmatrix}.
+\end{equation}
+The coordinate column differs from $(3,1)^{\mathsf T}$ because the basis has changed.
+\end{solucao}
+Figure~\ref{fig:pre-bases} depicts the two decompositions. The resultant arrow is independent of the coordinates used to describe it.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=1.35cm,>=Latex,font=\small]
+\draw[step=1,black!12,very thin] (-.5,-1.5) grid (3.7,2.6);
+\draw[->,muted] (-.55,0)--(3.85,0) node[right,fill=white,inner sep=1pt] {$x$};
+\draw[->,muted] (0,-1.6)--(0,2.75) node[above,fill=white,inner sep=1pt] {$y$};
+\draw[->,muted,thick] (0,0)--(1,0) node[below,fill=white,inner sep=1pt] {$\vet{e}_1$};
+\draw[->,muted,thick] (0,0)--(0,1) node[left,fill=white,inner sep=1pt] {$\vet{e}_2$};
+\draw[->,accent,thick] (0,0)--(2,2) node[above,fill=white,inner sep=1pt] {$2\vet{b}_1$};
+\draw[->,ink,thick] (0,0)--(1,1) node[above left,fill=white,inner sep=1pt] {$\vet{b}_1$};
+\draw[->,ink,thick] (0,0)--(1,-1) node[below right,fill=white,inner sep=1pt] {$\vet{b}_2$};
+\draw[accent,dashed] (1,-1)--(3,1);
+
+\draw[->,accent,thick] (2,2)--(3,1) node[midway,above right,fill=white,inner sep=1pt] {$\vet{b}_2$};
+\draw[->,ink,line width=1.3pt] (0,0)--(3,1) node[right,fill=white,inner sep=1pt] {$\vet{v}$};
+\draw[muted,densely dashed] (3,0)--(3,1);
+\node[below,fill=white,inner sep=1pt] at (2.65,0) {$3\vet{e}_1$};
+\fill[ink] (3,1) circle(1.7pt);
+\end{tikzpicture}
+\caption{Decomposition of $\vet{v}=(3,1)^{\mathsf T}$ in the canonical basis $\mathcal E$ and the basis $\mathcal B$ of Example~\ref{ex:pre-bases}. The same vector is $3\vet{e}_1+\vet{e}_2=2\vet{b}_1+\vet{b}_2$.}\label{fig:pre-bases}
+\end{figure}
+\FloatBarrier
+
+Euclidean space has an additional structure, the inner product. Its canonical expression and induced norm are
+\begin{equation}\label{eq:pre-norma}
+\langle\vet{x},\vet{y}\rangle=\sum_{j=1}^{n}x_jy_j,\qquad
+\norm{\vet{x}}=\sqrt{\langle\vet{x},\vet{x}\rangle}.
+\end{equation}
+The norm defines the distance $\norm{\vet{x}-\vet{y}}$ between two points. The canonical basis is orthonormal: $\langle\vet{e}_i,\vet{e}_j\rangle=\delta_{ij}$, where the Kronecker delta equals one for $i=j$ and zero otherwise. In an arbitrary basis, the inner product is represented by a Gram matrix, as discussed in Section~\ref{sub:tensores}.
+
+\subsubsection{Linear maps and matrix representations}\label{subsub:linear}
+To express a map through the images of basis vectors, its action must preserve linear combinations.
+
+\begin{definicao}[Linear map]\label{def:pre-linear}
+Let $V$ and $W$ be real vector spaces. A map $\op{T}:V\to W$ is linear if, for all $\vet{x},\vet{y}\in V$ and $\alpha,\beta\in\R$,
+\begin{equation}\label{eq:pre-linear}
+\op{T}(\alpha\vet{x}+\beta\vet{y})=\alpha\op{T}\vet{x}+\beta\op{T}\vet{y}.
+\end{equation}
+We denote the vector space of linear maps from $V$ to $W$ by $\Lin(V,W)$.
+\end{definicao}
+Linearity implies $\op{T}\vet{0}=\vet{0}$ and determines $\op{T}$ from its action on a basis. For $V=\R^n$ and $W=\R^m$, applying linearity to the canonical expansion gives
+\begin{equation}\label{eq:pre-mat}
+\op{T}\vet{x}=\sum_{j=1}^n x_j\op{T}\vet{e}_j=\mat{A}\vet{x},\qquad
+\mat{A}=\begin{pmatrix}\op{T}\vet{e}_1&\cdots&\op{T}\vet{e}_n\end{pmatrix}.
+\end{equation}
+The matrix $\mat{A}\in\Mat_{m\times n}(\R)$ has $m$ rows and $n$ columns. Column $j$ contains the coordinates of the image of the $j$th domain basis vector; each row corresponds to a codomain coordinate. For general ordered bases $\mathcal B=(\vet{b}_j)_{j=1}^n$ of $V$ and $\mathcal C=(\vet{c}_i)_{i=1}^m$ of $W$, the representation is
+\begin{equation}\label{eq:pre-mat-geral}
+\op{T}\vet{b}_j=\sum_{i=1}^m a_{ij}\vet{c}_i,\qquad
+[\op{T}\vet{v}]_{\mathcal C}=[\op{T}]_{\mathcal C\leftarrow\mathcal B}[\vet{v}]_{\mathcal B}.
+\end{equation}
+The matrix $[\op{T}]_{\mathcal C\leftarrow\mathcal B}=(a_{ij})$ depends on the two bases. We will use this distinction when representing derivatives.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[A linear transformation of the plane]\label{ex:pre-linear}
+Let $\op{T}:\R^2\to\R^2$ be given by $\op{T}(x,y)=(2x+y,y)^{\mathsf T}$. Verify linearity, find its canonical matrix, and compute $\op{T}(3,1)$.
+\end{exemplo}
+\begin{solucao}
+For $\vet{u}=(x,y)^{\mathsf T}$ and $\vet{v}=(p,q)^{\mathsf T}$, direct substitution gives
+\begin{equation}\label{eq:pre-verifica-lin}
+\begin{aligned}
+\op{T}(\alpha\vet{u}+\beta\vet{v})
+&=\begin{pmatrix}2(\alpha x+\beta p)+\alpha y+\beta q\\\alpha y+\beta q\end{pmatrix}\\
+&=\alpha\begin{pmatrix}2x+y\\y\end{pmatrix}+\beta\begin{pmatrix}2p+q\\q\end{pmatrix}.
+\end{aligned}
+\end{equation}
+This verifies linearity. The images of $\vet{e}_1$ and $\vet{e}_2$ are $(2,0)^{\mathsf T}$ and $(1,1)^{\mathsf T}$, respectively. Taking these as columns yields
+\begin{equation}\label{eq:pre-T-ex}
+\mat{A}=\begin{pmatrix}2&1\\0&1\end{pmatrix},\qquad
+\mat{A}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}7\\1\end{pmatrix}.
+\end{equation}
+The transformation modifies the first coordinate and preserves the second.
+\end{solucao}
+Adding a nonzero constant vector to $\op{T}$ produces an affine map that does not send the origin to the origin. The local approximation to a differentiable map is affine, with its derivative as the linear part.
+
+\subsubsection{Matrix operations}\label{subsub:matrizes}
+An $m\times n$ matrix $\mat{A}=(a_{ij})$ is a rectangular array of numbers. Matrices of the same size are added entrywise and can be multiplied by scalars. The zero matrix $\mat{0}_{m\times n}$ is the additive identity for all $m\times n$ matrices; the identity matrix $\mat{I}_n$ is the multiplicative identity for $n\times n$ matrices. Its diagonal entries are one and the remaining entries are zero. For example,
+\begin{equation}\label{eq:pre-zero-id}
+\mat{0}_{2\times 3}=\begin{pmatrix}0&0&0\\0&0&0\end{pmatrix},\qquad
+\mat{I}_2=\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\end{equation}
+If $\mat{A}$ is $m\times n$ and $\mat{B}$ is $n\times p$, the product $\mat{A}\mat{B}$ is $m\times p$, with entries defined by
+\begin{equation}\label{eq:pre-prod}
+(\mat{A}\mat{B})_{ij}=\sum_{k=1}^n a_{ik}b_{kj}.
+\end{equation}
+The summation pairs row $i$ of $\mat{A}$ with column $j$ of $\mat{B}$. Composition of linear maps corresponds to multiplication of their matrices when the intermediate bases agree. Multiplication is associative and distributive, but in general noncommutative. Transposition exchanges rows and columns; the transpose of an $m\times n$ matrix is $n\times m$. The trace of a square matrix is the sum of its diagonal entries. Thus,
+\begin{equation}\label{eq:pre-traco}
+(\mat{A}^{\mathsf T})_{ij}=a_{ji},\qquad \tr\mat{A}=\sum_{i=1}^n a_{ii}\quad(\mat{A}\text{ square}).
+\end{equation}
+In particular, $(\mat{A}\mat{B})^{\mathsf T}=\mat{B}^{\mathsf T}\mat{A}^{\mathsf T}$. A square matrix is symmetric if $\mat{A}^{\mathsf T}=\mat{A}$ and antisymmetric if $\mat{A}^{\mathsf T}=-\mat{A}$. These operations enter the definitions of divergence and curl. To reverse a linear transformation, we need a matrix whose multiplication undoes its action.
+
+\begin{definicao}[Inverse matrix]\label{def:pre-inv}
+A square matrix $\mat{A}$ of size $n\times n$ is invertible if there exists a matrix $\mat{A}^{-1}$ satisfying
+\begin{equation}\label{eq:pre-inv}
+\mat{A}\mat{A}^{-1}=\mat{A}^{-1}\mat{A}=\mat{I}_n.
+\end{equation}
+\end{definicao}
+The inverse, when it exists, is unique. If $\mat{B}$ and $\mat{C}$ are both inverses of $\mat{A}$, then $\mat{B}=\mat{B}(\mat{A}\mat{C})=(\mat{B}\mat{A})\mat{C}=\mat{C}$.
+A square matrix is invertible if and only if its columns are linearly independent, or equivalently if its determinant is nonzero. For a $2\times2$ matrix, multiplication verifies the explicit formula
+\begin{equation}\label{eq:pre-inv2}
+\mat{A}=\begin{pmatrix}a&b\\c&d\end{pmatrix},\qquad
+\mat{A}^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix},\quad ad-bc\ne0.
+\end{equation}
+The commutator measures the dependence of a product on the order of its factors. For square matrices of the same size, define
+\begin{equation}\label{eq:pre-com}
+[\mat{A},\mat{B}]=\mat{A}\mat{B}-\mat{B}\mat{A}.
+\end{equation}
+The commutator vanishes precisely when the matrices commute. The same construction applies to linear operators on a common space when both compositions are defined; it occurs in Lie algebras and in the study of infinitesimal generators of continuous transformations.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Product, transpose, inverse, and commutator]\label{ex:pre-matrizes}
+For $\mat{A}=\left(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right)$ and $\mat{B}=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$, compute $\mat{A}^{\mathsf T}$, $\mat{A}^{-1}$, $\mat{A}\mat{B}$, $\mat{B}\mat{A}$, and $[\mat{A},\mat{B}]$.
+\end{exemplo}
+\begin{solucao}
+Transposing and using $\det\mat{A}=2$ in \eqref{eq:pre-inv2} gives
+\begin{equation}\label{eq:pre-ex-inv}
+\mat{A}^{\mathsf T}=\begin{pmatrix}2&0\\1&1\end{pmatrix},\qquad
+\mat{A}^{-1}=\begin{pmatrix}1/2&-1/2\\0&1\end{pmatrix}.
+\end{equation}
+Multiplying $\mat{A}$ by this inverse gives $\mat{I}_2$. Applying \eqref{eq:pre-prod} yields
+\begin{equation}\label{eq:pre-ex-prod}
+\mat{A}\mat{B}=\begin{pmatrix}1&2\\1&0\end{pmatrix},\qquad
+\mat{B}\mat{A}=\begin{pmatrix}0&1\\2&1\end{pmatrix}.
+\end{equation}
+Subtracting the products gives the commutator,
+\begin{equation}\label{eq:pre-ex-com}
+[\mat{A},\mat{B}]=\begin{pmatrix}1&1\\-1&-1\end{pmatrix}\ne\mat{0}_{2\times2}.
+\end{equation}
+The products are distinct. Moreover, $\tr\mat{A}=3$ and $\tr[\mat{A},\mat{B}]=0$.
+\end{solucao}
+The trace of any square-matrix commutator vanishes because $\tr(\mat{A}\mat{B})=\sum_{i,k}a_{ik}b_{ki}=\tr(\mat{B}\mat{A})$. This cyclic property also explains trace invariance under a change of basis of an endomorphism.
+
+\subsubsection{Change of basis and isomorphisms}\label{subsub:mudanca}
+Let $\mathcal E$ and $\mathcal B=(\vet{b}_1,\ldots,\vet{b}_n)$ be bases of the same space. The change-of-basis matrix $\mat{P}=[\op{I}]_{\mathcal E\leftarrow\mathcal B}$ has the $\mathcal E$-coordinates of $\vet{b}_j$ as its columns. It is invertible because these vectors form a basis. The coordinate columns therefore satisfy
+\begin{equation}\label{eq:pre-P}
+[\vet{v}]_{\mathcal E}=\mat{P}[\vet{v}]_{\mathcal B},\qquad
+[\vet{v}]_{\mathcal B}=\mat{P}^{-1}[\vet{v}]_{\mathcal E}.
+\end{equation}
+Consider a linear map $\op{T}:V\to W$ represented by $\mat{A}$ in reference bases of $V$ and $W$. Let $\mat{P}$ and $\mat{Q}$ convert coordinates in the new bases $\mathcal B$ and $\mathcal C$ to the respective reference bases. Then the new matrix is
+\begin{equation}\label{eq:pre-mudanca}
+[\op{T}]_{\mathcal C\leftarrow\mathcal B}=\mat{Q}^{-1}\mat{A}\mat{P}.
+\end{equation}
+The factors first convert the input coordinates by $\mat{P}$, apply $\mat{A}$, and finally convert the output coordinates by $\mat{Q}^{-1}$. For an endomorphism, using the same change in domain and codomain gives $\mat{P}^{-1}\mat{A}\mat{P}$, a similarity transformation.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[A transformation in two distinct bases]\label{ex:pre-mudanca}
+Use $\op{T}$ from Example~\ref{ex:pre-linear}, the basis $\mathcal B$ from Example~\ref{ex:pre-bases} in the domain, and $\mathcal C=((1,0)^{\mathsf T},(1,1)^{\mathsf T})$ in the codomain. Compute $[\op{T}]_{\mathcal C\leftarrow\mathcal B}$ and the coordinates of the image of $\vet{v}=(3,1)^{\mathsf T}$.
+\end{exemplo}
+\begin{solucao}
+The matrices converting to canonical coordinates are
+\begin{equation}\label{eq:pre-PQ}
+\mat{P}=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+\mat{Q}=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+\mat{Q}^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}.
+\end{equation}
+Applying the change-of-basis formula to the canonical matrix of Example~\ref{ex:pre-linear} gives
+\begin{equation}\label{eq:pre-mudanca-ex}
+[\op{T}]_{\mathcal C\leftarrow\mathcal B}=\begin{pmatrix}2&2\\1&-1\end{pmatrix},\qquad
+[\op{T}\vet{v}]_{\mathcal C}=\begin{pmatrix}2&2\\1&-1\end{pmatrix}\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}6\\1\end{pmatrix}.
+\end{equation}
+In canonical coordinates the last column represents $6(1,0)^{\mathsf T}+(1,1)^{\mathsf T}=(7,1)^{\mathsf T}$, agreeing with \eqref{eq:pre-T-ex}.
+\end{solucao}
+A bijective linear map $\op{T}:V\to W$ is a vector-space isomorphism; its inverse is linear. Choosing a basis gives the coordinate isomorphism $V\simeq\R^n$, and choosing two bases gives
+\begin{equation}\label{eq:pre-iso-mat}
+\Lin(V,W)\simeq\Mat_{m\times n}(\R),\qquad \dim V=n,\quad \dim W=m.
+\end{equation}
+This isomorphism depends on the bases. Section~\ref{sub:tensores} identifies linear maps with tensors without choosing coordinates.
+
+\subsection{Multivariable differential and integral calculus}\label{sub:calculo}
+Multivariable calculus requires limits taken over all directions and accounts for the dependence of a composition on each of its intermediate variables. We review these concepts and the change-of-variables formula, reserving integration examples for Appendix~\ref{app:integration}.
+
+\subsubsection{Functions, limits, and continuity}\label{subsub:limites}
+A scalar function $f:U\to\R$, with $U\subset\R^n$, assigns a real number to each point $\vet{x}$. A vector-valued map $\vet{f}:U\to\R^m$ assigns a vector with scalar components $f_i$. The set $U$ is open if for every $\vet{a}\in U$ it contains an open ball centered at $\vet{a}$, defined by
+\begin{equation}\label{eq:pre-bola}
+B_\varepsilon(\vet{a})=\{\vet{x}\in\R^n:\norm{\vet{x}-\vet{a}}<\varepsilon\},\qquad \varepsilon>0.
+\end{equation}
+Openness permits sufficiently small increments in every direction. At an accumulation point $\vet{a}$ of $U$, the statement $\vet{f}(\vet{x})\to\vet{b}$ as $\vet{x}\to\vet{a}$ means that for every $\varepsilon>0$ there exists $\delta>0$ such that
+\begin{equation}\label{eq:pre-lim}
+0<\norm{\vet{x}-\vet{a}}<\delta\quad\Longrightarrow\quad
+\norm{\vet{f}(\vet{x})-\vet{b}}<\varepsilon,\qquad \vet{x}\in U.
+\end{equation}
+If $\vet{a}\in U$, continuity requires this limit to equal $\vet{f}(\vet{a})$. For instance, $xy/(x^2+y^2)$, defined away from the origin, equals zero on the $x$-axis and $1/2$ on the line $y=x$; the two distinct limits establish nonexistence of the multivariable limit.
+
+Agreement along all straight lines through a point still does not establish a limit. For example, let $g(x,y)=x^2y/(x^4+y^2)$ away from the origin and $g(0,0)=0$. Along a line of slope $m\ne0$,
+\begin{equation}\label{eq:line-limit}
+g(x,mx)=\frac{mx}{x^2+m^2}\longrightarrow0\qquad(x\to0).
+\end{equation}
+On the horizontal and vertical axes $g$ vanishes. Along the parabola $y=x^2$, however, $g(x,x^2)=1/2$ for $x\ne0$. Thus all straight-line limits are zero even though the full limit does not exist.
+
+\subsubsection{Partial derivatives and the chain rule}\label{subsub:regras}
+For a real function of one variable, the derivative at $a$ is $f'(a)=\lim_{h\to0}[f(a+h)-f(a)]/h$, when it exists. A partial derivative varies one coordinate while holding the others fixed. The sum, product, and quotient rules then take the forms
+\begin{align}
+\partial_x(\alpha f+\beta g)&=\alpha\partial_x f+\beta\partial_xg,\label{eq:pre-soma}\\
+\partial_x(fg)&=g\partial_x f+f\partial_xg,\label{eq:pre-prod-dif}\\
+\partial_x\left(\frac{f}{g}\right)&=\frac{g\partial_x f-f\partial_xg}{g^2},\qquad g\ne0.\label{eq:pre-quoc}
+\end{align}
+Here $\alpha,\beta$ are constant, and all indicated derivatives must exist. Section~\ref{sub:parciais} formalizes the partial derivative as a directional limit along a coordinate axis.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[First and second partial derivatives]\label{ex:pre-parciais}
+Compute the first partial derivatives of $f(x,y)=x^2y+\sin y$ and the mixed derivatives $\partial_y\partial_x f$ and $\partial_x\partial_y f$. Evaluate the first derivatives at $(1,0)$.
+\end{exemplo}
+\begin{solucao}
+Holding $y$ fixed for the $x$ derivative and $x$ fixed for the $y$ derivative gives
+\begin{align}
+\partial_x f(x,y)&=2xy,& \partial_y f(x,y)&=x^2+\cos y,\label{eq:pre-parciais-ex}\\
+\partial_y\partial_x f(x,y)&=2x,&\partial_x\partial_y f(x,y)&=2x.\label{eq:pre-mistas-ex}
+\end{align}
+At $(1,0)$ the first derivatives equal $0$ and $2$, respectively. The mixed derivatives agree by direct computation.
+\end{solucao}
+If all first partial derivatives exist and are continuous on an open set $U$, we write $f\in C^1(U,\R)$. When the second partial derivatives are also continuous, we write $f\in C^2(U,\R)$; the mixed partials then agree by Schwarz's (Clairaut's) theorem. The following consequence of the chain rule describes the change in a function along a parametrized curve.
+
+\begin{proposicao}[Chain rule along a curve]\label{prop:pre-cadeia}
+If $f:U\subset\R^n\to\R$ is of class $C^1$ on the open set $U$ and $\curva:I\to U$ is a differentiable curve, then, for $t$ in the interior of $I$,
+\begin{equation}\label{eq:pre-cadeia}
+\frac{\mathrm{d}}{\mathrm{d}t}f(\curva(t))
+=\sum_{j=1}^n\pd{f}{x_j}(\curva(t))\frac{\mathrm{d}\gamma_j}{\mathrm{d}t}(t).
+\end{equation}
+\end{proposicao}
+Since $f\in C^1$, it is differentiable by Corollary~\ref{cor:c1}; the formula is then the special case of the chain rule, Theorem~\ref{teo:chain}, in which the inner map has a one-dimensional domain and the outer map is scalar \citep{lima,apostol}. Each summand is the contribution of the corresponding coordinate velocity, and the formula can be checked by substituting the parametrization before differentiation.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[Chain rule in two variables]\label{ex:pre-cadeia}
+Let $f(x,y)=x^2y$, with $x=t$ and $y=t^2$. Compute the derivative of $f(x(t),y(t))$ with respect to $t$ in two ways.
+\end{exemplo}
+\begin{solucao}
+Direct substitution gives $f(t,t^2)=t^4$, with derivative $4t^3$. Alternatively, $\partial_xf=2xy$ and $\partial_yf=x^2$, so the chain rule gives
+\begin{equation}\label{eq:pre-cadeia-ex}
+\frac{\mathrm{d}f}{\mathrm{d}t}=2xy\frac{\mathrm{d}x}{\mathrm{d}t}+x^2\frac{\mathrm{d}y}{\mathrm{d}t}=2t^3+2t^3=4t^3.
+\end{equation}
+Both methods yield the same derivative.
+\end{solucao}
+For a composition with independent variables $u_1,\ldots,u_p$, the same rule applies to each variable. If $\vet{x}=\vet{g}(\vet{u})$ and the maps are continuously differentiable, then
+\begin{equation}\label{eq:pre-cadeia-var}
+\pd{(f\circ\vet{g})}{u_k}(\vet{u})=\sum_{j=1}^n\pd{f}{x_j}(\vet{g}(\vet{u}))\pd{g_j}{u_k}(\vet{u}).
+\end{equation}
+Theorem~\ref{teo:chain} will establish this component formula for differentiable maps, including those whose derivatives are not continuous in a neighborhood.
+
+Appendix~\ref{app:integration} reviews iterated, volume, and line integrals. The formula needed later is the change-of-variables theorem: if $\bm{\Phi}:U\to\bm{\Phi}(U)$ is a $C^1$ diffeomorphism between open subsets of $\R^n$ and $g$ is integrable on $\bm{\Phi}(U)$, then \citep{apostol,munkres,hubbard}
+\begin{equation}\label{eq:pre-mudanca-int}
+\int_{\bm{\Phi}(U)}g(\vet{x})\,\mathrm{d}^n x
+=\int_U g(\bm{\Phi}(\vet{u}))\abs{\det\mat{J}_{\bm\Phi}(\vet{u})}\,\mathrm{d}^n u.
+\end{equation}
+The absolute Jacobian determinant is the local volume scaling factor; its interpretation will be developed in Sections~\ref{sub:jacobiana} and~\ref{sub:div}.
+
+\subsection{Multilinear algebra and tensors}\label{sub:tensores}
+Multilinear algebra extends linearity to maps of several arguments. It distinguishes vectors from covectors, identifies bilinear forms and endomorphisms with second-order tensors, and provides the transformation laws for their components. We consider finite-dimensional real vector spaces and introduce a metric only when required \citep{greub,axler,lee}.
+
+\subsubsection{The dual space, vectors, and covectors}\label{subsub:dual}
+For a real vector space $V$ of dimension $n$, its algebraic dual $V^*=\Lin(V,\R)$ consists of linear functionals on $V$. Each covector $\omega\in V^*$ assigns a scalar to a vector $\vet{v}\in V$ and satisfies $\omega(\alpha\vet{v}+\beta\vet{w})=\alpha\omega(\vet{v})+\beta\omega(\vet{w})$. A basis of $V$ determines coordinate-extracting functionals that form a corresponding basis of $V^*$.
+
+\begin{definicao}[Dual basis]\label{def:pre-dual}
+For the basis $\mathcal E=(\vet{e}_1,\ldots,\vet{e}_n)$ of $V$, its dual basis $(\theta^1,\ldots,\theta^n)$ is characterized by
+\begin{equation}\label{eq:pre-dual}
+\theta^i(\vet{e}_j)=\delta^i_j.
+\end{equation}
+The Kronecker delta $\delta^i_j$ equals one if $i=j$ and zero otherwise.
+\end{definicao}
+Each $\theta^i$ extracts coordinate $i$ of a vector. A vector $\vet{v}$ and a covector $\omega$ can be expanded and paired as follows:
+\begin{equation}\label{eq:pre-dual-comp}
+\vet{v}=\sum_{i=1}^n v^i\vet{e}_i,\qquad \omega=\sum_{i=1}^n\omega_i\theta^i,\qquad
+\omega(\vet{v})=\sum_{i=1}^n\omega_i v^i.
+\end{equation}
+Upper indices $v^i$ denote contravariant vector components; lower indices $\omega_i$ denote covariant components of a covector. We represent the former as columns and the latter as rows. Although both have $n$ components, they belong to different vector spaces.
+
+Let the basis $\mathcal B=(\vet{b}_i)$ be related to $\mathcal E$ by $\vet{b}_i=\sum_j\vet{e}_jp^j{}_i$, with invertible $\mat{P}=(p^j{}_i)$. Vector coordinates obey \eqref{eq:pre-P}. The dual basis $(\beta^i)$ of $\mathcal B$ is
+\begin{equation}\label{eq:pre-dual-mudanca}
+\beta^i=\sum_{j=1}^n(\mat{P}^{-1})^i{}_j\theta^j.
+\end{equation}
+Indeed, $\beta^i(\vet{b}_k)=\sum_j(\mat{P}^{-1})^i{}_j p^j{}_k=\delta^i_k$. The vector coordinate columns and covector coordinate rows therefore transform as
+\begin{equation}\label{eq:pre-v-cov-mudanca}
+\vet{v}_{\mathcal B}=\mat{P}^{-1}\vet{v}_{\mathcal E},\qquad
+\omega_{\mathcal B}=\omega_{\mathcal E}\mat{P}.
+\end{equation}
+The contraction $\omega_{\mathcal B}\vet{v}_{\mathcal B}=\omega_{\mathcal E}\vet{v}_{\mathcal E}$ is invariant. If covector components are arranged in a column instead, they transform by $\mat{P}^{\mathsf T}$. The terms covariant and contravariant refer to transformation laws; the choice of row or column notation alone does not determine tensor type.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Vector and covector in a new basis]\label{ex:pre-cov}
+Use the basis $\mathcal B$ of Example~\ref{ex:pre-bases} in the plane. Represent the covector $\omega(x,y)=2x-y$ in this basis and verify the invariance of $\omega(\vet{v})$ for $\vet{v}=(3,1)^{\mathsf T}$.
+\end{exemplo}
+\begin{solucao}
+The canonical component row of $\omega$ is $(2,-1)$. Applying \eqref{eq:pre-v-cov-mudanca} with the matrix $\mat{P}$ of \eqref{eq:pre-PQ} gives
+\begin{equation}\label{eq:pre-cov-ex}
+\omega_{\mathcal B}=(2,-1)\begin{pmatrix}1&1\\1&-1\end{pmatrix}=(1,3),\qquad
+\vet{v}_{\mathcal B}=\begin{pmatrix}2\\1\end{pmatrix}.
+\end{equation}
+The contraction in both bases is
+\begin{equation}\label{eq:pre-cov-contracao}
+\omega(\vet{v})=(2,-1)\begin{pmatrix}3\\1\end{pmatrix}=(1,3)\begin{pmatrix}2\\1\end{pmatrix}=5.
+\end{equation}
+The functional and its evaluation are independent of the coordinate representation.
+\end{solucao}
+The equality $\dim V=\dim V^*$ guarantees an isomorphism, but does not select one. An inner product or a nondegenerate bilinear form supplies an additional identification. In finite dimension, the isomorphism $V\simeq V^{**}$ is canonical: it sends $\vet{v}\in V$ to the functional on $V^*$ given by $\omega\mapsto\omega(\vet{v})$. This identification underlies the interpretation of vectors as first-order contravariant tensors.
+
+\subsubsection{Covariant, contravariant, and mixed tensors}\label{subsub:tipo}
+A map of several arguments is multilinear if it is linear in each argument separately with the others fixed. For example, an inner product $g:V\times V\to\R$ is bilinear. To represent both linear maps and bilinear forms in a common formalism, we allow arguments from $V$ and $V^*$.
+
+\begin{definicao}[Tensor of type $(r,s)$]\label{def:pre-tensor}
+A tensor of type $(r,s)$, with $r,s\ge0$, is a multilinear map
+\begin{equation}\label{eq:pre-tensor}
+\op{K}:\underbrace{V^*\times\cdots\times V^*}_{r\ \text{arguments}}
+\times\underbrace{V\times\cdots\times V}_{s\ \text{arguments}}\longrightarrow\R.
+\end{equation}
+The integer $r$ counts contravariant indices, $s$ counts covariant indices, and $r+s$ is the tensor order. The space of these tensors is denoted by $\mathcal T^r_s(V)$.
+\end{definicao}
+A purely contravariant tensor of type $(r,0)$ acts on $r$ covectors; a purely covariant tensor of type $(0,s)$ acts on $s$ vectors. A mixed tensor has arguments of both kinds. Scalars are tensors of type $(0,0)$, vectors in $V$ are canonically identified with tensors of type $(1,0)$, and covectors in $V^*$ are tensors of type $(0,1)$. Table~\ref{tab:pre-tensores} summarizes tensors of orders zero, one, and two.
+
+\begin{table}[!htbp]
+\centering\small\renewcommand{\arraystretch}{1.2}
+\caption{Tensor types of orders zero, one, and two in an $n$-dimensional space.}\label{tab:pre-tensores}
+\begin{tabularx}{\linewidth}{@{}l l X r@{}}
+\toprule
+Type & Components & Interpretation & Dimension\\
+\midrule
+$(0,0)$ & $a$ & Scalar & $1$\\
+$(1,0)$ & $v^i$ & Vector, identified with a functional on $V^*$ & $n$\\
+$(0,1)$ & $\omega_i$ & Covector, a functional on $V$ & $n$\\
+$(2,0)$ & $t^{ij}$ & Bilinear form on $V^*\times V^*$ & $n^2$\\
+$(0,2)$ & $t_{ij}$ & Bilinear form on $V\times V$ & $n^2$\\
+$(1,1)$ & $t^i{}_j$ & Mixed tensor associated with an endomorphism of $V$ & $n^2$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+All three second-order types admit square matrix representations, with different transformation laws. In a basis and its dual, the components of a tensor of type $(r,s)$ are obtained by evaluation on the basis vectors and covectors:
+\begin{equation}\label{eq:pre-tensor-comp}
+t^{i_1\ldots i_r}{}_{j_1\ldots j_s}
+=\op{K}(\theta^{i_1},\ldots,\theta^{i_r},\vet{e}_{j_1},\ldots,\vet{e}_{j_s}).
+\end{equation}
+By multilinearity the $n^{r+s}$ components determine the tensor completely. Symmetries can reduce the number of independent components: symmetric bilinear forms have $n(n+1)/2$ independent entries and alternating bilinear forms have $n(n-1)/2$.
+
+\subsubsection{Tensor products and isomorphisms}\label{subsub:produto-tensorial}
+The tensor product $V\otimes W$ of vector spaces $V,W$ is generated by symbols $\vet{v}\otimes\vet{w}$ subject to the bilinearity relations. If $(\vet{e}_i)$ and $(\vet{f}_j)$ are bases of $V$ and $W$, then the products $\vet{e}_i\otimes\vet{f}_j$ form a basis of $V\otimes W$. Thus $\dim(V\otimes W)=\dim V\,\dim W$. A product of two covectors $\omega$ and $\eta$, for example, defines a bilinear form by
+\begin{equation}\label{eq:pre-tensor-prod}
+(\omega\otimes\eta)(\vet{u},\vet{v})=\omega(\vet{u})\eta(\vet{v}).
+\end{equation}
+Linear combinations of these products generate all bilinear forms in finite dimension. More generally, the canonical tensor-space isomorphism and its dimension are
+\begin{equation}\label{eq:pre-tensor-iso}
+\mathcal T^r_s(V)\simeq V^{\otimes r}\otimes(V^*)^{\otimes s},\qquad
+\dim\mathcal T^r_s(V)=n^{r+s}.
+\end{equation}
+We adopt the convention $V^{\otimes0}=\R$. Under this isomorphism, a tensor expands in the corresponding tensor-product basis with coefficients given by \eqref{eq:pre-tensor-comp}.
+
+For the total derivative, the identification $\Lin(V,W)\simeq W\otimes V^*$ will be useful. Each simple tensor $\vet{w}\otimes\omega$ corresponds to the linear map $\vet{v}\mapsto\omega(\vet{v})\vet{w}$. If $\mathcal C=(\vet{c}_i)$ is a basis of $W$ and $(\theta^j)$ is the dual basis of $V$, the expansion and action of a linear map are
+\begin{equation}\label{eq:pre-lin-tensor}
+\op{T}=\sum_{i=1}^m\sum_{j=1}^n t^i{}_j\,\vet{c}_i\otimes\theta^j,
+\qquad \op{T}\vet{v}=\sum_{i=1}^m\sum_{j=1}^n t^i{}_j v^j\vet{c}_i.
+\end{equation}
+This expression reproduces the matrix product in \eqref{eq:pre-mat-geral}. For $W=V$, the space $\Lin(V,V)$ is canonically isomorphic to $\mathcal T^1_1(V)$; the mixed multilinear map associated with an endomorphism $\op{T}$ is $(\omega,\vet{v})\mapsto\omega(\op{T}\vet{v})$. These isomorphisms are basis-independent, whereas a matrix representation requires a choice of bases.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Tensor product and a rank-one matrix]\label{ex:pre-tensor-prod}
+In $\R^2$, let $\vet{w}=(1,2)^{\mathsf T}$ and $\omega(x,y)=3x-y$. Determine the canonical matrix of the map associated with $\vet{w}\otimes\omega$.
+\end{exemplo}
+\begin{solucao}
+The map sends $\vet{v}$ to $\omega(\vet{v})\vet{w}$. Multiplying the column of $\vet{w}$ by the row of $\omega$ yields
+\begin{equation}\label{eq:pre-outer}
+\mat{A}=\begin{pmatrix}1\\2\end{pmatrix}\begin{pmatrix}3&-1\end{pmatrix}
+=\begin{pmatrix}3&-1\\6&-2\end{pmatrix}.
+\end{equation}
+Both columns are multiples of the same nonzero vector. The image is the line spanned by $\vet{w}$, and the rank is one.
+\end{solucao}
+Any matrix is a sum of such products. The expansion \eqref{eq:pre-lin-tensor} expresses each entry relative to a basis of the codomain and a dual basis of the domain, accounting for the two indices of a linear transformation matrix.
+
+\subsubsection{Matrix representations and change of basis of second-order tensors}\label{subsub:tensor-mat}
+Consider a covariant tensor of type $(0,2)$, a bilinear form $g:V\times V\to\R$. In a basis $\mathcal E$, its matrix $\mat{G}$ has entries $g_{ij}=g(\vet{e}_i,\vet{e}_j)$. If $\vet{u}$ and $\vet{v}$ denote their coordinate columns in this basis, then
+\begin{equation}\label{eq:pre-bilinear}
+g(\vet{u},\vet{v})=\sum_{i,j=1}^n g_{ij}u^i v^j
+=\vet{u}^{\mathsf T}\mat{G}\vet{v}.
+\end{equation}
+For a new basis with change-of-basis matrix $\mat{P}$, substituting \eqref{eq:pre-P} into the bilinear form yields the covariant transformation law
+\begin{equation}\label{eq:pre-G-mudanca}
+\mat{G}_{\mathcal B}=\mat{P}^{\mathsf T}\mat{G}_{\mathcal E}\mat{P}.
+\end{equation}
+A contravariant tensor of type $(2,0)$ acts bilinearly on two covectors. If $\mat{H}_{\mathcal E}=(h^{ij})$ is its matrix, its evaluation on covectors represented by rows $\omega$ and $\eta$ is $\omega\mat{H}_{\mathcal E}\eta^{\mathsf T}$. Using \eqref{eq:pre-v-cov-mudanca}, its components transform by
+\begin{equation}\label{eq:pre-H-mudanca}
+\mat{H}_{\mathcal B}=\mat{P}^{-1}\mat{H}_{\mathcal E}\mat{P}^{-\mathsf T},\qquad \mat{P}^{-\mathsf T}=(\mat{P}^{-1})^{\mathsf T}.
+\end{equation}
+For a mixed tensor of type $(1,1)$, identified with an endomorphism, using the same basis in the domain and codomain in \eqref{eq:pre-mudanca} gives
+\begin{equation}\label{eq:pre-misto-mudanca}
+\mat{A}_{\mathcal B}=\mat{P}^{-1}\mat{A}_{\mathcal E}\mat{P}.
+\end{equation}
+The covariant and contravariant laws are congruence transformations (with $\mat{P}$ or $\mat{P}^{-\mathsf T}$); the mixed law is a similarity transformation. To assign a tensor type to a matrix one must specify the underlying object and its transformation law.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Three types of second-order tensors]\label{ex:pre-tensor-mat}
+In $\R^2$, consider the covariant form with matrix $\mat{G}_{\mathcal E}=\diag(2,1)$, the contravariant tensor with matrix $\mat{H}_{\mathcal E}=\mat{G}_{\mathcal E}^{-1}$, and the endomorphism of Example~\ref{ex:pre-linear} with matrix $\mat{A}_{\mathcal E}=\left(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right)$. Compute the three matrices in the basis $\mathcal B$ of Example~\ref{ex:pre-bases}.
+\end{exemplo}
+\begin{solucao}
+The change-of-basis matrix and its inverse are
+\begin{equation}\label{eq:pre-tensor-P}
+\mat{P}=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+\mat{P}^{-1}=\frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\end{equation}
+Using the covariant transformation law \eqref{eq:pre-G-mudanca} gives
+\begin{equation}\label{eq:pre-G-ex}
+\mat{G}_{\mathcal B}=\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}2&0\\0&1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+=\begin{pmatrix}3&1\\1&3\end{pmatrix}.
+\end{equation}
+Using the contravariant transformation law \eqref{eq:pre-H-mudanca} gives
+\begin{equation}\label{eq:pre-H-ex}
+\mat{H}_{\mathcal B}=\frac14\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1/2&0\\0&1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+=\frac18\begin{pmatrix}3&-1\\-1&3\end{pmatrix}.
+\end{equation}
+Finally, the mixed tensor transforms according to \eqref{eq:pre-misto-mudanca}, so
+\begin{equation}\label{eq:pre-misto-ex}
+\mat{A}_{\mathcal B}=\frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}2&1\\0&1\end{pmatrix}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+=\begin{pmatrix}2&0\\1&1\end{pmatrix}.
+\end{equation}
+The covariant and contravariant matrices remain inverses, while the mixed matrix retains its trace $3$. To check invariance of the bilinear evaluation, take $\vet{v}=(3,1)^{\mathsf T}$ with coordinates $(2,1)^{\mathsf T}$ in $\mathcal B$. In both bases,
+\begin{equation}\label{eq:pre-G-invar}
+g(\vet{v},\vet{v})=\begin{pmatrix}3&1\end{pmatrix}\mat{G}_{\mathcal E}\begin{pmatrix}3\\1\end{pmatrix}
+=\begin{pmatrix}2&1\end{pmatrix}\mat{G}_{\mathcal B}\begin{pmatrix}2\\1\end{pmatrix}=19.
+\end{equation}
+The simultaneous changes of the form and vector components leave the scalar value unchanged.
+\end{solucao}
+A nondegenerate symmetric bilinear form $g$ induces an isomorphism between $V$ and $V^*$, sending $\vet{v}$ to the covector $\vet{v}^{\flat}=g(\vet{v},\cdot)$. For $\mat{G}=(g_{ij})$ and $\mat{G}^{-1}=(g^{ij})$, lowering and raising indices take the respective forms
+\begin{equation}\label{eq:pre-indices}
+v_i=\sum_{j=1}^n g_{ij}v^j,\qquad v^i=\sum_{j=1}^n g^{ij}v_j.
+\end{equation}
+Lowering uses the covariant matrix and raising uses its inverse. In a Euclidean orthonormal basis $\mat{G}=\mat{I}_n$, so the numerical values of the components agree. This need not hold in a nonorthonormal basis. For the Euclidean inner product in a basis with change-of-basis matrix $\mat{P}$, the Gram matrix is $\mat{P}^{\mathsf T}\mat{P}$.
+
+The derivative of a map $\vet{f}:U\subset\R^n\to\R^m$ at a point $\vet{a}$ is a linear map from $\R^n$ to $\R^m$, hence an element of $\R^m\otimes(\R^n)^*$ by the identification \eqref{eq:pre-lin-tensor}. For a scalar function, the derivative is a covector in $(\R^n)^*$, and the inner product identifies it with the gradient. For a vector field from an open subset of $\R^n$ to $\R^n$, the derivative is an endomorphism of type $(1,1)$ whose trace is basis-independent.
+
+\begin{observacao}[Index conventions]\label{rem:indices}
+Sections~\ref{sec:derivadas}--\ref{sec:operadores} use lower indices in $[\mat{J}_{\vet f}]_{ij}=\partial_j f_i$, whereas the tensor expansion uses $t^i{}_j$. In Euclidean orthonormal bases these numerical values coincide, and the Jacobian entry represents $\partial f^i/\partial x^j$.
+\end{observacao}
+The mixed-tensor representation will be used for the Jacobian of a vector field and its trace.
+
+\section{Derivatives of maps}\label{sec:derivadas}
+This section defines partial and total derivatives and establishes their relationship through the representation theorem. We prove the principal properties of the total derivative, including continuity, independence of the norms, directional differentiation, a sufficient criterion for differentiability, and the chain rule. Examples illustrate the Jacobian, direct verification of differentiability, and the area factor in polar coordinates. We then introduce the Hessian as the matrix of the second derivative and conclude with exercises.
+
+\subsection{Partial derivatives}\label{sub:parciais}
+Let $f:U\to\R$ be a function on an open set $U\subset\R^n$, and let $\vet{a}=(a_1,\ldots,a_n)\in U$. Denote the $j$th canonical basis vector by $\vet{e}_j$. The point $\vet{a}+t\vet{e}_j$ differs from $\vet{a}$ only in coordinate $j$, so a one-variable difference quotient measures variation along that coordinate direction.
+
+\begin{definicao}[Partial derivative]\label{def:parcial}
+The partial derivative of $f$ with respect to $x_j$ at $\vet{a}$, when the limit exists, is
+\begin{equation}\label{eq:parcial}
+\pd{f}{x_j}(\vet{a})=\lim_{t\to0}\frac{f(\vet{a}+t\vet{e}_j)-f(\vet{a})}{t},\qquad j=1,\ldots,n.
+\end{equation}
+\end{definicao}
+All coordinates other than $x_j$ are held fixed.
+Since $U$ is open, there is an $\varepsilon>0$ such that $\vet{a}+t\vet{e}_j\in U$ for $\abs t<\varepsilon$. The straight path $\lambda_j:(-\varepsilon,\varepsilon)\to U$, $\lambda_j(t)=\vet{a}+t\vet{e}_j$, reduces partial differentiation to ordinary differentiation of the real function $f\circ\lambda_j$:
+\begin{equation}\label{eq:caminho}
+(f\circ\lambda_j)'(0)=\pd{f}{x_j}(\vet{a}).
+\end{equation}
+For a vector-valued map $\vet{f}:U\to\R^m$, its coordinate functions $f_i:U\to\R$ give the representation
+\begin{equation}\label{eq:componentes}
+\vet{f}(\vet{x})=\bigl(f_1(\vet{x}),\ldots,f_m(\vet{x})\bigr)^{\mathsf T},\qquad \vet{x}\in U.
+\end{equation}
+Applying the scalar definition to each component gives
+\begin{equation}\label{eq:parcial-comp}
+\pd{f_i}{x_j}(\vet{a})=\lim_{t\to0}\frac{f_i(\vet{a}+t\vet{e}_j)-f_i(\vet{a})}{t},\qquad
+\begin{matrix}i=1,\ldots,m,\\ j=1,\ldots,n\end{matrix}.
+\end{equation}
+The existence of these partial derivatives is necessary for differentiability, as the theorem in the next subsection establishes. It does not by itself guarantee a first-order approximation valid for arbitrary increments.
+
+\subsection{Fréchet differentiability and the total derivative}\label{sub:diferenciabilidade}
+A first-order approximation must control the error uniformly as the increment approaches zero, independently of the direction. This requires a single linear map from the domain to the codomain.
+
+\begin{definicao}[Fréchet differentiability]\label{def:dif}
+Let $U\subset\R^n$ be open, $\vet{a}\in U$, and $\vet{f}:U\to\R^m$. The map $\vet{f}$ is differentiable at $\vet{a}$ if there exists a linear map $\op{T}:\R^n\to\R^m$ satisfying
+\begin{equation}\label{eq:dif}
+\lim_{\vet{x}\to \vet{a}}\frac{\norm{\vet{f}(\vet{x})-\vet{f}(\vet{a})-\op{T}(\vet{x}-\vet{a})}}{\norm{\vet{x}-\vet{a}}}=0.
+\end{equation}
+The linear map $\op{T}$ is called the total (Fréchet) derivative, denoted by $\op{D}\vet{f}(\vet{a})$.
+\end{definicao}
+The definition requires only the existence of a linear approximation. Its uniqueness and its connection to the partial derivatives are established by the following theorem.
+
+\begin{teorema}[Representation of the total derivative]\label{teo:central}
+Let $U\subset\R^n$ be open, $\vet{a}\in U$, and $\vet{f}:U\to\R^m$. If a linear map $\op{T}:\R^n\to\R^m$ satisfies the limit condition
+\begin{equation}\label{eq:central-lim}
+\lim_{\vet{h}\to0}\frac{\norm{\vet{f}(\vet{a}+\vet{h})-\vet{f}(\vet{a})-\op{T}\vet{h}}}{\norm{\vet{h}}}=0,
+\end{equation}
+then $\op{T}$ is unique and all partial derivatives $\partial f_i/\partial x_j(\vet{a})$ exist. In the canonical bases its matrix is the Jacobian matrix, with entries
+\begin{equation}\label{eq:central-jac}
+[\op{T}]_{ij}=\pd{f_i}{x_j}(\vet{a}),\qquad 1\le i\le m,\quad 1\le j\le n.
+\end{equation}
+\end{teorema}
+\begin{proof}
+Write $\vet{f}(\vet{a}+\vet{h})=\vet{f}(\vet{a})+\op{T}\vet{h}+\vet{r}(\vet{h})$, where $\norm{\vet{r}(\vet{h})}/\norm{\vet{h}}\to0$. For $\vet{v}\ne\vet{0}$ and nonzero $t$ sufficiently small, the quotient is
+\begin{equation}\label{eq:central-dir}
+\frac{\vet{f}(\vet{a}+t\vet{v})-\vet{f}(\vet{a})}{t}=\op{T}\vet{v}+\frac{\vet{r}(t\vet{v})}t\;\xrightarrow[t\to0]{}\;\op{T}\vet{v}.
+\end{equation}
+Indeed, $\norm{\vet{r}(t\vet{v})/t}=\norm{\vet{v}}\,\norm{\vet{r}(t\vet{v})}/\norm{t\vet{v}}\to0$. The limit depends only on $\vet{f}$, $\vet{a}$, and $\vet{v}$, so any two admissible maps agree on every nonzero vector and on $\vet{0}$. Taking $\vet{v}=\vet{e}_j$ establishes existence of the partial derivatives of all components and gives $\op{T}\vet{e}_j=(\partial_{x_j}f_1(\vet{a}),\ldots,\partial_{x_j}f_m(\vet{a}))^{\mathsf T}$. This is column $j$ of the matrix of $\op{T}$, proving \eqref{eq:central-jac}.
+\end{proof}
+Thus each column is determined by differentiation along a coordinate axis.
+Setting $\vet{h}=\vet{x}-\vet{a}$ in Definition~\ref{def:dif} yields the first-order representation with its remainder condition:
+\begin{equation}\label{eq:aprox}
+\vet{f}(\vet{a}+\vet{h})=\vet{f}(\vet{a})+\op{D}\vet{f}(\vet{a})\vet{h}+\vet{r}(\vet{h}),\qquad \lim_{\vet{h}\to0}\frac{\norm{\vet{r}(\vet{h})}}{\norm{\vet{h}}}=0.
+\end{equation}
+The notation $\vet{r}(\vet{h})=o(\norm{\vet{h}})$ expresses the limit condition on the remainder. Figure~\ref{fig:aprox} illustrates this for a scalar function: the tangent determines the linear variation and the difference between the curve and tangent is the error $r(h)$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.23cm,y=1.15cm,>=Latex,font=\small]
+\draw[->,ink] (-.2,0)--(5.9,0) node[below,fill=white,inner sep=1pt] {$x$};
+\draw[->,ink] (0,-.1)--(0,3.4) node[left,fill=white,inner sep=1pt] {$y$};
+\draw[accent,line width=1.15pt,domain=.35:5.4,samples=60] plot (\x,{.1*\x*\x+.3});
+\draw[ink,domain=.6:4.15] plot (\x,{.4*\x-.1});
+\coordinate (A) at (2,.7); \coordinate (B) at (4,1.9); \coordinate (T) at (4,1.5);
+\draw[dashed,muted] (2,0)--(A) (4,0)--(B) (A)--(4.3,.7) (4,1.5)--(4.3,1.5) (4,1.9)--(4.3,1.9);
+\fill[ink] (A) circle(1.8pt);\fill[accent] (B) circle(1.8pt);\fill[ink] (T) circle(1.8pt);
+\draw[<->,muted] (2,.25)--node[fill=white] {$h$}(4,.25);
+\draw[<->,ink] (4.3,.7)--node[right,fill=white,inner sep=1pt] {$\op{D}f(a)h$}(4.3,1.5);
+\draw[<->,accent] (4.3,1.5)--node[right,fill=white,inner sep=1pt] {$r(h)$}(4.3,1.9);
+\node[below] at (2,0) {$a$};\node[below] at (4,0) {$a+h$};
+\node[above left] at (A) {$f(a)$};
+\node[above left,accent] at (B) {$f(a+h)$};
+\end{tikzpicture}
+\caption{Affine approximation to a real function of one variable. Differentiability requires $r(h)/\abs h\to0$ as $h\to0$.}\label{fig:aprox}
+\end{figure}
+\FloatBarrier
+
+The affine approximation is exact when the map is linear. In that case its remainder vanishes for every increment.
+
+\Needspace{8\baselineskip}
+\begin{proposicao}[Derivative of a linear map]\label{prop:linear}
+If $\op{L}:\R^n\to\R^m$ is linear, then it is differentiable at every $\vet{a}\in\R^n$, and $\op{D}\op{L}(\vet{a})=\op{L}$.
+\end{proposicao}
+\begin{proof}
+Linearity gives $\op{L}(\vet{a}+\vet{h})=\op{L}(\vet{a})+\op{L}\vet{h}$, so the quotient in the definition is
+\begin{equation}\label{eq:linear}
+\frac{\norm{\op{L}(\vet{a}+\vet{h})-\op{L}(\vet{a})-\op{L}\vet{h}}}{\norm{\vet{h}}}=0,\qquad \vet{h}\ne0.
+\end{equation}
+Its limit is zero, and uniqueness in Theorem~\ref{teo:central} gives the result.
+\end{proof}
+For general maps, the derivative varies with the point. The next subsection establishes the hypotheses under which the derivative exists and the rules governing its composition.
+
+\subsection{Properties of the total derivative}\label{sub:properties}
+The following results describe intrinsic differentiability and its consequences. They also justify the computational rules used in Section~\ref{sub:calculo}; see \citep[Chapter~9]{rudin} and \citep{loomis,apostol} for complementary treatments.
+
+\begin{lema}[Equivalence of norms]\label{lem:norms}
+For any two norms $\norm{\cdot}_1$ and $\norm{\cdot}_2$ on a finite-dimensional real vector space, there exist positive constants $c,C$ such that $c\norm{\vet{v}}_1\le\norm{\vet{v}}_2\le C\norm{\vet{v}}_1$ for every $\vet{v}$.
+\end{lema}
+\begin{proof}
+Fix a basis and its Euclidean coordinate norm. For any norm $N$, the triangle inequality and Cauchy--Schwarz inequality give $N(\sum_i v_i\vet{e}_i)\le (\sum_iN(\vet{e}_i)^2)^{1/2}\norm{\vet{v}}$. The reverse triangle inequality then implies that $N$ is continuous in the Euclidean coordinates. On the compact Euclidean unit sphere it attains a strictly positive minimum and a finite maximum. Homogeneity extends these bounds to all vectors, including zero. Comparing the two norms through the Euclidean norm gives the required constants.
+\end{proof}
+Norm equivalence ensures that both convergence of increments and the relative error in the definition are independent of the particular coordinate norm.
+
+\begin{proposicao}[Norm independence]\label{prop:norm}
+Fréchet differentiability and the total derivative are independent of the norms chosen on $\R^n$ and $\R^m$.
+\end{proposicao}
+\begin{proof}
+Let $\norm{\cdot}_X,\norm{\cdot}_Y$ be the original norms, and $\norm{\cdot}_{X'},\norm{\cdot}_{Y'}$ any other norms on the domain and codomain. By Lemma~\ref{lem:norms} there are positive constants $c_X,C_Y$ with $\norm{\vet{h}}_{X'}\ge c_X\norm{\vet{h}}_X$ and $\norm{\vet{r}}_{Y'}\le C_Y\norm{\vet{r}}_Y$. Hence for nonzero $\vet{h}$ the relative errors satisfy
+\begin{equation}\label{eq:norm-independent}
+\frac{\norm{\vet{r}(\vet{h})}_{Y'}}{\norm{\vet{h}}_{X'}}
+\le\frac{C_Y}{c_X}\frac{\norm{\vet{r}(\vet{h})}_Y}{\norm{\vet{h}}_X}\longrightarrow0.
+\end{equation}
+The two domain norms define the same convergence. Interchanging the norms proves the converse, and Theorem~\ref{teo:central} guarantees the same derivative.
+\end{proof}
+The continuity estimate and the chain rule below require a bound on the action of a linear map.
+
+\begin{definicao}[Operator norm]\label{def:opnorm}
+The operator norm of a linear map $\op{T}:\R^n\to\R^m$ is $\norm{\op{T}}=\sup_{\norm{\vet{h}}=1}\norm{\op{T}\vet{h}}$.
+\end{definicao}
+
+\begin{lema}[Boundedness of linear maps]\label{lem:opnorm}
+If $\mat{A}=(a_{ij})$ is the canonical matrix of $\op{T}$, then
+\[
+\max_{i,j}\abs{a_{ij}}\le\norm{\op{T}}\le\Bigl(\sum_{i,j}a_{ij}^2\Bigr)^{1/2},
+\qquad \norm{\op{T}\vet{h}}\le\norm{\op{T}}\norm{\vet{h}}\quad(\vet{h}\in\R^n).
+\]
+\end{lema}
+\begin{proof}
+By the Cauchy--Schwarz inequality applied to row $i$, $\abs{(\op{T}\vet{h})_i}=\abs{\sum_ja_{ij}h_j}\le(\sum_ja_{ij}^2)^{1/2}\norm{\vet{h}}$. Squaring and summing over $i$ gives the upper bound. The lower bound follows from $\abs{a_{ij}}=\abs{\langle\vet{e}_i,\op{T}\vet{e}_j\rangle}\le\norm{\op{T}\vet{e}_j}\le\norm{\op{T}}$. For $\vet{h}\ne\vet{0}$, apply the definition to $\vet{h}/\norm{\vet{h}}$ and use homogeneity.
+\end{proof}
+
+\begin{proposicao}[Differentiability implies continuity]\label{prop:continuity}
+If $\vet{f}$ is differentiable at $\vet{a}$, it is continuous at $\vet{a}$.
+\end{proposicao}
+\begin{proof}
+Let $\norm{\op{T}}$ be the operator norm of $\op{T}=\op{D}\vet{f}(\vet{a})$. From \eqref{eq:aprox}, for nonzero increments,
+\begin{equation}\label{eq:continuity}
+\norm{\vet{f}(\vet{a}+\vet{h})-\vet{f}(\vet{a})}
+\le\left(\norm{\op{T}}+\frac{\norm{\vet{r}(\vet{h})}}{\norm{\vet{h}}}\right)\norm{\vet{h}}.
+\end{equation}
+The factor in parentheses is bounded near zero, so the right-hand side tends to zero. This establishes continuity and shows that the ratio of the change in $\vet{f}$ to the increment norm is locally bounded at $\vet{a}$.
+\end{proof}
+The representation theorem used the difference quotient along a line to prove uniqueness. The same argument determines the derivative along any fixed direction, including the zero direction.
+
+\begin{proposicao}[Directional derivatives]\label{prop:directional}
+If $\vet{f}$ is differentiable at $\vet{a}$, then for every $\vet{v}\in\R^n$ the directional derivative exists and satisfies
+\begin{equation}\label{eq:directional}
+\partial_{\vet{v}}\vet{f}(\vet{a})
+=\lim_{t\to0}\frac{\vet{f}(\vet{a}+t\vet{v})-\vet{f}(\vet{a})}{t}
+=\op{D}\vet{f}(\vet{a})\vet{v}.
+\end{equation}
+Consequently, the directional derivative is linear in the direction vector.
+\end{proposicao}
+\begin{proof}
+For $\vet{v}=\vet{0}$ the quotient is zero. Otherwise \eqref{eq:aprox} gives the quotient $\op{D}\vet{f}(\vet{a})\vet{v}+\vet{r}(t\vet{v})/t$. Its remainder norm is $\norm{\vet{v}}\norm{\vet{r}(t\vet{v})}/\norm{t\vet{v}}$, tending to zero as in \eqref{eq:central-dir}. The derivative is a linear map by definition.
+\end{proof}
+Existence of all directional derivatives, even when their dependence on the direction is linear, does not ensure differentiability. The following example strengthens the counterexample in Section~\ref{subsub:limites}.
+
+\begin{exemplo}[Directional derivatives without continuity]\label{ex:directional-counter}
+Let $f(0,0)=0$ and $f(x,y)=x^3y/(x^6+y^2)$ elsewhere. Show that every directional derivative at the origin exists and is zero, but that $f$ is not differentiable there.
+\end{exemplo}
+\begin{solucao}
+For $\vet{v}=(v_1,v_2)^{\mathsf T}$ with $v_2\ne0$ and $t\ne0$, substitution into the difference quotient gives
+\begin{equation}\label{eq:directional-counter}
+\frac{f(t\vet{v})-f(\vet{0})}{t}
+=\frac{t v_1^3v_2}{t^4v_1^6+v_2^2}\longrightarrow0.
+\end{equation}
+If $v_2=0$ the quotient is identically zero, including for the zero direction. Thus the only possible derivative is the zero map. Along $y=x^3$, however, $f(x,x^3)=1/2$ for $x\ne0$. Continuity fails at the origin, and Proposition~\ref{prop:continuity} rules out differentiability.
+\end{solucao}
+The function $xy/(x^2+y^2)$ extended by zero at the origin likewise has both partial derivatives zero at that point, because its restrictions to the coordinate axes vanish. It is discontinuous there by the two-line test in Section~\ref{subsub:limites}. These examples motivate a sufficient condition that controls the derivatives in a neighborhood.
+
+\begin{teorema}[Sufficient condition for differentiability]\label{teo:sufficient}
+Let $\vet{f}:U\subset\R^n\to\R^m$, with $U$ open and $\vet{a}\in U$. If all first partial derivatives exist in a neighborhood of $\vet{a}$ and are continuous at $\vet{a}$, then $\vet{f}$ is differentiable at $\vet{a}$.
+\end{teorema}
+\begin{proof}
+First take $m=1$. Write $\vet{h}=\sum_{j=1}^nh_j\vet{e}_j$ and let $\vet{a}_0=\vet{a}$ and $\vet{a}_j=\vet{a}+\sum_{k=1}^jh_k\vet{e}_k$. For small $\vet{h}$, all these points and joining segments lie in the neighborhood. Telescoping along this polygonal path gives
+\begin{equation}\label{eq:telescoping}
+f(\vet{a}+\vet{h})-f(\vet{a})=\sum_{j=1}^n[f(\vet{a}_j)-f(\vet{a}_{j-1})].
+\end{equation}
+By the one-variable mean value theorem on each nondegenerate segment, there is a point $\vet{\xi}_j$ between its endpoints with $f(\vet{a}_j)-f(\vet{a}_{j-1})=h_j\partial_j f(\vet{\xi}_j)$. For $h_j=0$ the summand is zero. Subtract the candidate linear approximation $\sum_jh_j\partial_j f(\vet{a})$ to obtain
+\begin{equation}\label{eq:partial-rem}
+r(\vet{h})=\sum_{j=1}^nh_j[\partial_j f(\vet{\xi}_j)-\partial_j f(\vet{a})].
+\end{equation}
+Each $\vet{\xi}_j$ is at distance at most $\norm{\vet{h}}$ from $\vet{a}$ in the Euclidean norm. Given $\varepsilon>0$, continuity at $\vet{a}$ and finiteness of the index set give a common neighborhood in which each difference is less than $\varepsilon/\sqrt n$. Since $\sum_j\abs{h_j}\le\sqrt n\norm{\vet{h}}$, we have $\abs{r(\vet{h})}\le\varepsilon\norm{\vet{h}}$. The relative error tends to zero. For vector-valued $\vet{f}$, apply this argument to each component, with scalar error bounds $\varepsilon\norm{\vet{h}}/\sqrt m$. Their Euclidean combination gives the same vector estimate $\norm{\vet{r}(\vet{h})}\le\varepsilon\norm{\vet{h}}$.
+\end{proof}
+Applying Theorem~\ref{teo:sufficient} at every point gives the following corollary.
+
+\begin{corolario}\label{cor:c1}
+Every map in $C^1(U,\R^m)$ is differentiable at each point of $U$, and its total derivative is continuous as a map into $\Lin(\R^n,\R^m)$.
+\end{corolario}
+\begin{proof}
+Theorem~\ref{teo:sufficient} applies at every point. The entries of the derivative's canonical matrix are continuous by Theorem~\ref{teo:central}; by Lemma~\ref{lem:opnorm}, entrywise continuity is equivalent to continuity in the operator norm.
+\end{proof}
+Composition of differentiable maps composes their first-order linear approximations. This extends the chain rule along a curve to arbitrary finite-dimensional domains and codomains.
+
+\begin{teorema}[Chain rule]\label{teo:chain}
+Let $U\subset\R^n$ and $V\subset\R^m$ be open, with $\vet{f}:U\to V$ differentiable at $\vet{a}$ and $\vet{g}:V\to\R^p$ differentiable at $\vet{b}=\vet{f}(\vet{a})$. Then $\vet{g}\circ\vet{f}$ is differentiable at $\vet{a}$, and
+\begin{align}
+\op{D}(\vet{g}\circ\vet{f})(\vet{a})&=\op{D}\vet{g}(\vet{b})\circ\op{D}\vet{f}(\vet{a}),\label{eq:chain}\\
+\mat{J}_{\vet g\circ\vet f}(\vet{a})&=\mat{J}_{\vet g}(\vet{b})\mat{J}_{\vet f}(\vet{a}).\label{eq:chain-jac}
+\end{align}
+\end{teorema}
+\begin{proof}
+Let $\op{A}=\op{D}\vet{f}(\vet{a})$ and $\op{B}=\op{D}\vet{g}(\vet{b})$. For small $\vet{h}$ write $\vet{k}=\vet{f}(\vet{a}+\vet{h})-\vet{b}=\op{A}\vet{h}+\vet{r}_f(\vet{h})$, with $\vet{r}_f=o(\norm{\vet{h}})$. Proposition~\ref{prop:continuity} gives $\vet{k}\to\vet{0}$ and bounds $\norm{\vet{k}}/\norm{\vet{h}}$. Applying the differentiability expansion to $\vet{g}$ yields
+\begin{equation}\label{eq:chain-rem}
+\begin{aligned}
+\vet{g}(\vet{f}(\vet{a}+\vet{h}))-\vet{g}(\vet{b})
+&=\op{B}\vet{k}+\vet{r}_g(\vet{k})\\
+&=\op{B}\op{A}\vet{h}+\op{B}\vet{r}_f(\vet{h})+\vet{r}_g(\vet{k}).
+\end{aligned}
+\end{equation}
+The relative error of the first remainder is at most $\norm{\op{B}}\norm{\vet{r}_f(\vet{h})}/\norm{\vet{h}}$, tending to zero. For $\vet{k}\ne\vet{0}$, the second relative error satisfies
+\begin{equation}\label{eq:chain-bound}
+\frac{\norm{\vet{r}_g(\vet{k})}}{\norm{\vet{h}}}
+=\frac{\norm{\vet{r}_g(\vet{k})}}{\norm{\vet{k}}}
+\frac{\norm{\vet{k}}}{\norm{\vet{h}}}\longrightarrow0.
+\end{equation}
+For $\vet{k}=\vet{0}$ this remainder is zero. Thus the total remainder is $o(\norm{\vet{h}})$, proving differentiability with derivative $\op{B}\circ\op{A}$. Matrix multiplication represents the composition, proving \eqref{eq:chain-jac}.
+\end{proof}
+The second equality is the coordinate representation of the first in the canonical bases.
+The component formula \eqref{eq:pre-cadeia-var} follows from the row-by-column product in \eqref{eq:chain-jac} with a scalar outer map. Proposition~\ref{prop:pre-cadeia} is the special case in which the inner map has a one-dimensional domain and the outer map is scalar.
+
+\subsection{The Jacobian matrix}\label{sub:jacobiana}
+Theorem~\ref{teo:central} identifies the canonical matrix of $\op{D}\vet{f}(\vet{a})$, for $\vet{f}$ differentiable at $\vet{a}$, with the Jacobian matrix
+\begin{equation}\label{eq:jac}
+\mat{J}_{\vet f}(\vet{a})=
+\begin{pmatrix}
+\partial_{x_1}f_1(\vet{a})&\cdots&\partial_{x_n}f_1(\vet{a})\\
+\partial_{x_1}f_2(\vet{a})&\cdots&\partial_{x_n}f_2(\vet{a})\\
+\vdots&\ddots&\vdots\\
+\partial_{x_1}f_m(\vet{a})&\cdots&\partial_{x_n}f_m(\vet{a})
+\end{pmatrix}.
+\end{equation}
+Rows correspond to components of the function and columns to independent variables. The linear map itself is independent of bases. In arbitrary bases of the domain and codomain its matrix transforms by \eqref{eq:pre-mudanca}; as an abstract object it belongs to $\R^m\otimes(\R^n)^*$ by \eqref{eq:pre-lin-tensor}. Acting on an increment $\vet{h}$ in canonical coordinates gives the matrix product
+\begin{equation}\label{eq:acao}
+\op{D}\vet{f}(\vet{a})\vet{h}=\mat{J}_{\vet f}(\vet{a})\vet{h}=\sum_{j=1}^n h_j\pd{\vet{f}}{x_j}(\vet{a}).
+\end{equation}
+Here $\partial\vet{f}/\partial x_j$ is the vector of partial derivatives of the components. For a scalar function the Jacobian has one row:
+\begin{equation}\label{eq:gradlinha}
+\mat{J}_f(\vet{a})=\left(\pd{f}{x_1}(\vet{a}),\ldots,\pd{f}{x_n}(\vet{a})\right).
+\end{equation}
+Section~\ref{sub:grad} defines the gradient as the vector associated with this covector by the inner product. Substituting the scalar derivative into the differentiability criterion gives
+\begin{equation}\label{eq:dif-escalar}
+\lim_{\vet{h}\to0}\frac{\abs{f(\vet{a}+\vet{h})-f(\vet{a})-\sum_{j=1}^n h_j\partial_{x_j}f(\vet{a})}}{\norm{\vet{h}}}=0.
+\end{equation}
+The first three examples below involve maps with continuous first partial derivatives, so their differentiability follows from Corollary~\ref{cor:c1}. The last two examples examine the error estimate in the definition and the geometric meaning of a Jacobian determinant.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[Polynomial map]\label{ex:polinomial}
+Determine the Jacobian matrix of $\vet{f}:\R^2\to\R^3$, given by $\vet{f}(x,y)=(x^2,x^3y,x^4y^2)^{\mathsf T}$.
+\end{exemplo}
+\begin{solucao}
+There are three coordinate functions and two independent variables. Differentiating each component with respect to $x$ and $y$ yields
+\begin{equation}\label{eq:ex1}
+\mat{J}_{\vet f}(x,y)=\begin{pmatrix}
+\partial_xf_1&\partial_yf_1\\
+\partial_xf_2&\partial_yf_2\\
+\partial_xf_3&\partial_yf_3
+\end{pmatrix}=\begin{pmatrix}
+2x&0\\3x^2y&x^3\\4x^3y^2&2x^4y
+\end{pmatrix}.
+\end{equation}
+This is a $3\times2$ matrix, in agreement with the domain and codomain dimensions.
+\end{solucao}
+For a one-dimensional codomain, the Jacobian is a row. The following scalar example illustrates the distinction between a derivative and the gradient defined in Section~\ref{sub:grad}.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[Scalar function of three variables]\label{ex:escalar3}
+Determine the total derivative and gradient of $f:\R^3\to\R$ given by $f(x,y,z)=xe^y$.
+\end{exemplo}
+\begin{solucao}
+The partial derivatives with respect to $x$ and $y$ are $e^y$ and $xe^y$. The function is independent of $z$, so its partial derivative with respect to $z$ vanishes. Using \eqref{eq:gradlinha} and the gradient formula \eqref{eq:grad}, we obtain
+\begin{equation}\label{eq:ex3}
+\mat{J}_f(x,y,z)=(e^y,xe^y,0),\qquad \nabla f(x,y,z)=(e^y,xe^y,0)^{\mathsf T}.
+\end{equation}
+The row acts on an increment to produce a scalar, whereas the column represents the gradient in the canonical orthonormal basis.
+\end{solucao}
+A map with three independent variables and two dependent variables instead produces a matrix with two rows and three columns.
+
+\Needspace{6\baselineskip}
+\begin{exemplo}[Map from $\R^3$ to $\R^2$]\label{ex:vetor3}
+Determine the Jacobian matrix of $\vet{f}:\R^3\to\R^2$, defined by $\vet{f}(x,y,z)=(ze^x,ye^z)^{\mathsf T}$.
+\end{exemplo}
+\begin{solucao}
+Differentiating the two components with respect to the three coordinates yields
+\begin{equation}\label{eq:ex4}
+\mat{J}_{\vet f}(x,y,z)=\begin{pmatrix}ze^x&0&e^x\\0&e^z&ye^z\end{pmatrix}.
+\end{equation}
+Each row contains the partial derivatives of one component.
+\end{solucao}
+The entries of a Jacobian can exist even when the corresponding derivative does not. In the next example the candidate linear map is verified directly by estimating the remainder.
+
+\begin{exemplo}[Differentiability from the definition]\label{ex:direct}
+For $\vet{f}(x,y)=(x^2,xy)^{\mathsf T}$, prove differentiability at an arbitrary point $\vet{a}=(a_1,a_2)^{\mathsf T}$ and find its derivative.
+\end{exemplo}
+\begin{solucao}
+Writing $\vet{h}=(h_1,h_2)^{\mathsf T}$, expand the products in $\vet{f}(\vet{a}+\vet{h})-\vet{f}(\vet{a})$ and collect the terms linear in $\vet{h}$:
+\begin{equation}\label{eq:direct-exp}
+\vet{f}(\vet{a}+\vet{h})-\vet{f}(\vet{a})=
+\begin{pmatrix}2a_1&0\\a_2&a_1\end{pmatrix}\vet{h}
++\underbrace{\begin{pmatrix}h_1^2\\h_1h_2\end{pmatrix}}_{\vet{r}(\vet{h})}.
+\end{equation}
+For the Euclidean norm, the remainder is bounded by
+\begin{equation}\label{eq:direct-bound}
+\norm{\vet{r}(\vet{h})}=\abs{h_1}\sqrt{h_1^2+h_2^2}\le\norm{\vet{h}}^2.
+\end{equation}
+Consequently $\norm{\vet{r}(\vet{h})}/\norm{\vet{h}}\le\norm{\vet{h}}\to0$. The matrix in \eqref{eq:direct-exp} represents the derivative by Definition~\ref{def:dif} and Theorem~\ref{teo:central}.
+\end{solucao}
+The determinant of the Jacobian of an invertible coordinate map measures the local scaling of oriented volumes. The absolute value of this determinant enters the change-of-variables formula \eqref{eq:pre-mudanca-int}.
+
+\begin{exemplo}[Polar coordinates]\label{ex:polar}
+Let $\bm{\Phi}(r,\theta)=(r\cos\theta,r\sin\theta)^{\mathsf T}$. Compute its Jacobian matrix and determine the area factor for $r>0$.
+\end{exemplo}
+\begin{solucao}
+Differentiating with respect to $r$ and $\theta$ gives the columns of the Jacobian,
+\begin{equation}\label{eq:polar-jac}
+\mat{J}_{\bm\Phi}(r,\theta)=\begin{pmatrix}
+\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta
+\end{pmatrix},\qquad
+\det\mat{J}_{\bm\Phi}=r.
+\end{equation}
+On a region where the polar coordinate map is one-to-one and smooth with a smooth inverse, the area element follows from \eqref{eq:pre-mudanca-int}:
+\begin{equation}\label{eq:polar-area}
+\mathrm{d}x\,\mathrm{d}y=r\,\mathrm{d}r\,\mathrm{d}\theta.
+\end{equation}
+The columns are orthogonal, with lengths $1$ and $r$. The infinitesimal coordinate parallelogram therefore has area factor $r$, consistent with the determinant. At $r=0$ the Jacobian is singular and polar coordinates are not a regular coordinate system.
+\end{solucao}
+The second derivative describes how the first derivative varies with the point.
+
+\subsection{Second derivative and the Hessian}\label{sub:hessian}
+For a scalar function $f$ of class $C^2$ on an open set $U\subset\R^n$, the derivative $\op{D}f$ is a covector-valued map on $U$. Differentiating it yields $\op{D}(\op{D}f)(\vet{a})\in\Lin(\R^n,\Lin(\R^n,\R))$, which is identified with a bilinear form. This identification gives a coordinate-independent second derivative.
+
+\begin{definicao}[Second derivative]\label{def:hessian}
+For $f\in C^2(U,\R)$, the second derivative at $\vet{a}$ is the bilinear form defined by evaluating the derivative of $\op{D}f$ on two increments:
+\begin{equation}\label{eq:hessian-bilinear}
+\op{D}^2f(\vet{a})(\vet{h},\vet{k})
+=\sum_{i,j=1}^n\partial_i\partial_j f(\vet{a})h_i k_j
+=\vet{h}^{\mathsf T}\mat{H}_f(\vet{a})\vet{k},
+\end{equation}
+where $[\mat{H}_f(\vet{a})]_{ij}=\partial_i\partial_j f(\vet{a})$ defines the Hessian matrix in the canonical basis.
+\end{definicao}
+Schwarz's theorem guarantees symmetry under the stated $C^2$ hypothesis.
+The second derivative transforms as a covariant tensor of type $(0,2)$ under a constant linear change of coordinates. Let $\vet{x}=\mat{P}\vet{u}$ with invertible $\mat{P}$ and set $\widetilde f(\vet{u})=f(\mat{P}\vet{u})$. The chain rule gives $\op{D}\widetilde f(\vet{u})=\op{D}f(\mat{P}\vet{u})\mat{P}$. Applying the chain rule again, both increments transform by $\mat{P}$, so
+\begin{equation}\label{eq:hessian-change}
+\mat{H}_{\widetilde f}(\vet{u})=\mat{P}^{\mathsf T}\mat{H}_f(\mat{P}\vet{u})\mat{P}.
+\end{equation}
+This is the covariant law \eqref{eq:pre-G-mudanca}; a vector field's Jacobian under a simultaneous constant change of basis follows instead the mixed law \eqref{eq:pre-misto-mudanca}. For nonlinear coordinate changes, ordinary second partial derivatives include additional terms from the second derivative of the coordinate map.
+
+\begin{exemplo}[Hessian of a scalar function]\label{ex:hessian}
+Compute $\mat{H}_f(1,0)$ for $f(x,y)=x^2y+\sin y$, the function of Example~\ref{ex:pre-parciais}.
+\end{exemplo}
+\begin{solucao}
+Differentiating the first partial derivatives from \eqref{eq:pre-parciais-ex} gives $\partial_x^2f=2y$, $\partial_x\partial_yf=\partial_y\partial_xf=2x$, and $\partial_y^2f=-\sin y$. Hence
+\begin{equation}\label{eq:hessian-example}
+\mat{H}_f(x,y)=\begin{pmatrix}2y&2x\\2x&-\sin y\end{pmatrix},\qquad
+\mat{H}_f(1,0)=\begin{pmatrix}0&2\\2&0\end{pmatrix}.
+\end{equation}
+At $(1,0)$ the associated bilinear form is $2(h_1k_2+h_2k_1)$, symmetric in the two increments.
+\end{solucao}
+Second derivatives will also determine whether mixed partials cancel in compositions of differential operators, as in the divergence of a curl.
+
+\subsection{Exercises}\label{sub:exercises2}
+The exercises test the differentiability criterion, the matrix representation, and the transformation laws. Answers and hints are given in Appendix~\ref{app:answers}.
+
+\begin{exercicio}\label{exr:product}
+Let $f,g:U\to\R$ be differentiable at $\vet{a}\in U$. Prove from Definition~\ref{def:dif} that $fg$ is differentiable at $\vet{a}$ and that $\op{D}(fg)(\vet{a})=g(\vet{a})\op{D}f(\vet{a})+f(\vet{a})\op{D}g(\vet{a})$.
+\end{exercicio}
+\begin{exercicio}\label{exr:absxy}
+Let $f(x,y)=\abs{xy}^{1/2}$. Show that both partial derivatives exist at the origin and vanish. Prove that $f$ is not Fréchet differentiable there.
+\end{exercicio}
+\begin{exercicio}\label{exr:jac}
+Compute the Jacobian of $\vet{f}:\R^2\to\R^3$, $\vet{f}(x,y)=(xy,\sin x,y^2)^{\mathsf T}$, at $(0,2)$ and apply the derivative to $\vet{h}=(1,-1)^{\mathsf T}$.
+\end{exercicio}
+\begin{exercicio}\label{exr:direct}
+Use the definition of differentiability to show that $f(x,y)=x^2+y^2$ is differentiable at every point. Compute the remainder and its ratio to the norm of the increment.
+\end{exercicio}
+\begin{exercicio}\label{exr:chain}
+Let $\vet{f}(x,y)=(x+y,xy)^{\mathsf T}$ and $g(u,v)=u^2+v$. Compute the derivative of $g\circ\vet{f}$ by the chain rule and by direct differentiation.
+\end{exercicio}
+\begin{exercicio}\label{exr:polar}
+Use the Jacobian of polar coordinates to compute the area of the disk $x^2+y^2\le R^2$ for $R>0$. Explain the role of the coordinate singularity at the origin.
+\end{exercicio}
+\begin{exercicio}\label{exr:hess}
+For $f(x,y)=x^2+3xy+2y^2$, compute the Hessian and its transformation under $\vet{x}=\mat{P}\vet{u}$, with $\mat{P}=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$. Verify the transformed matrix by differentiating the transformed function.
+\end{exercicio}
+\begin{exercicio}\label{exr:directional}
+Define $f(0,0)=0$ and $f(x,y)=x^3/(x^2+y^2)$ elsewhere. Compute the directional derivative at the origin for every direction. Does it depend linearly on the direction? Is $f$ continuous at the origin?
+\end{exercicio}
+
+\section{Differential operators}\label{sec:operadores}
+We now regard differentiation as an operator between vector spaces of functions. The gradient associates a vector with the derivative of a scalar function, while the divergence takes the trace of the derivative of a vector field and describes local volume change. The symmetric and antisymmetric decomposition of the Jacobian identifies the latter part with the curl in three dimensions. The section concludes with exercises on these operators and their identities.
+
+\subsection{The differentiation operator}\label{sub:operador}
+A differential operator is a map acting on a space of functions through derivatives. The partial differentiation operator in coordinate $j$ is written
+\begin{equation}\label{eq:opparcial}
+\op{D}_j=\partial_{x_j}=\frac{\partial}{\partial x_j}.
+\end{equation}
+For functions differentiable with respect to $x_j$ and real constants $\alpha,\beta$, its linearity is expressed by
+\begin{equation}\label{eq:linop}
+\op{D}_j(\alpha f+\beta g)=\alpha \op{D}_jf+\beta \op{D}_jg.
+\end{equation}
+Let $C^1(U,\R^m)$ be the vector space of continuously differentiable maps from the open set $U\subset\R^n$ to $\R^m$, and let $C^0(U,E)$ denote continuous maps valued in a finite-dimensional real vector space $E$. By Corollary~\ref{cor:c1}, total differentiation defines the linear operator
+\begin{equation}\label{eq:opder}
+\op{D}:C^1(U,\R^m)\longrightarrow C^0\bigl(U,\Lin(\R^n,\R^m)\bigr),\qquad \vet{f}\longmapsto \op{D}\vet{f}.
+\end{equation}
+The operator $\op{D}$ acts on functions, whereas $\op{D}\vet{f}(\vet{a})$ is a linear map acting on increments. In canonical bases the derivative-valued function is represented by the matrix-valued map $\mat{J}_{\vet f}:U\to\Mat_{m\times n}(\R)$. These three levels are illustrated by the following example.
+
+\Needspace{7\baselineskip}
+\begin{exemplo}[Differentiation of a planar field]\label{ex:sinxy}
+For $\vet{f}:\R^2\to\R^2$, $\vet{f}(x,y)=(\sin(xy),xy)^{\mathsf T}$, determine the matrix-valued function representing $\op{D}\vet{f}$.
+\end{exemplo}
+\begin{solucao}
+Both components are continuously differentiable. Their first partial derivatives give
+\begin{equation}\label{eq:ex7}
+\mat{J}_{\vet f}(x,y)=\begin{pmatrix}
+y\cos(xy)&x\cos(xy)\\y&x
+\end{pmatrix}.
+\end{equation}
+Evaluating this matrix at a specified point gives the canonical matrix of the linear derivative at that point.
+\end{solucao}
+A scalar function yields a covector-valued derivative, which becomes a vector-valued function after an inner product is specified.
+
+\subsection{Gradient of a scalar function}\label{sub:grad}
+Let $\varphi:U\to\R$ be continuously differentiable. In canonical bases its derivative $\op{D}\varphi(\vet{x})$ is represented by the row in \eqref{eq:gradlinha}. The Euclidean inner product identifies each covector with a unique vector, by the index-raising operation in \eqref{eq:pre-indices}. This motivates the following definition.
+
+\begin{definicao}[Gradient]\label{def:grad}
+The gradient of $\varphi$ at $\vet{x}$ is the unique vector $\nabla\varphi(\vet{x})\in\R^n$ satisfying
+\begin{equation}\label{eq:grad-def}
+\op{D}\varphi(\vet{x})\vet{h}=\langle\nabla\varphi(\vet{x}),\vet{h}\rangle,\qquad \vet{h}\in\R^n.
+\end{equation}
+In the canonical orthonormal basis this is equivalent to the coordinate formula
+\begin{equation}\label{eq:grad}
+\nabla\varphi(\vet{x})=\begin{pmatrix}\partial_{x_1}\varphi(\vet{x})\\\vdots\\\partial_{x_n}\varphi(\vet{x})\end{pmatrix}.
+\end{equation}
+\end{definicao}
+The entries of the gradient are the first partial derivatives in this basis.
+The gradient operator is linear from $C^1(U,\R)$ to $C^0(U,\R^n)$. In a nonorthonormal basis the inner product matrix must be made explicit. If $g_{ij}$ is the Gram matrix and $(g^{ij})$ its inverse, then raising the index of the covector $\op{D}\varphi$ gives the components
+\begin{equation}\label{eq:grad-metric}
+(\nabla\varphi)^i=\sum_{j=1}^n g^{ij}\partial_j\varphi.
+\end{equation}
+Here $\partial_j\varphi$ denotes the derivative along the $j$th basis direction (or coordinate direction for a coordinate basis). This formula is \eqref{eq:pre-indices} applied to the differential. The total derivative requires no metric; the gradient does.
+
+\subsection{Divergence of a vector field}\label{sub:div}
+For a continuously differentiable vector field $\vet{F}:U\to\R^n$, with $U\subset\R^n$ open, the derivative is an endomorphism at each point. Its canonical matrix is square, allowing us to use its trace, an invariant of endomorphisms under similarity transformations.
+
+\begin{definicao}[Divergence]\label{def:div}
+The divergence of $\vet{F}$ at $\vet{x}\in U$ is defined in canonical Cartesian coordinates by
+\begin{equation}\label{eq:div}
+\Div \vet{F}(\vet{x})=\tr \mat{J}_{\vet F}(\vet{x})=\sum_{j=1}^n\pd{F_j}{x_j}(\vet{x}).
+\end{equation}
+\end{definicao}
+Its value is a scalar at each point of $U$.
+The trace of a matrix equals the trace of its transpose. The divergence can therefore be expressed through the symmetric part of the Jacobian as
+\begin{equation}\label{eq:div-sim}
+\Div \vet{F}(\vet{x})=\frac12\tr\bigl(\mat{J}_{\vet F}(\vet{x})+\mat{J}_{\vet F}(\vet{x})^{\mathsf T}\bigr).
+\end{equation}
+The antisymmetric part has zero trace. The divergence is a linear operator from $C^1(U,\R^n)$ to $C^0(U,\R)$; equality of domain and codomain dimensions is required for the trace in this representation.
+
+\begin{observacao}[Coordinate invariance]\label{rem:div-coordinates}
+Under a constant linear change of basis, the matrix of the derivative obeys the mixed transformation law \eqref{eq:pre-misto-mudanca}, and its trace is invariant. Under a nonlinear coordinate change, the matrix of ordinary partial derivatives of the coordinate components of a vector field does not transform as a $(1,1)$ tensor. In curvilinear coordinates the divergence must account for the variation of the volume element. For instance, consider polar coordinates with $r>0$. The coordinate basis vectors at $\bm{\Phi}(r,\theta)$ are the columns of the Jacobian matrix \eqref{eq:polar-jac},
+\[
+\partial_r=\begin{pmatrix}\cos\theta\\\sin\theta\end{pmatrix},\qquad
+\partial_\theta=\begin{pmatrix}-r\sin\theta\\ r\cos\theta\end{pmatrix}.
+\]
+The coordinate components $(F^r,F^\theta)$ of a field are defined by $\vet{F}=F^r\partial_r+F^\theta\partial_\theta$, that is, $(F^r,F^\theta)^{\mathsf T}=\mat{J}_{\bm\Phi}^{-1}\vet{F}$. Since $\norm{\partial_\theta}=r$, the component along the unit vector $\partial_\theta/r$ is $rF^\theta$. The divergence in these coordinates is
+\begin{equation}\label{eq:polar-div}
+\Div\vet{F}=\frac{1}{r}\partial_r(rF^r)+\partial_\theta F^\theta.
+\end{equation}
+The formula is derived after Liouville's formula \eqref{eq:liouville}.
+\end{observacao}
+The divergence also measures the first-order change in the volume of a region transported by a vector field. For this interpretation, consider the local flow $\bm{\Phi}_t$ of $\vet{F}\in C^1(U,\R^n)$, with $\bm{\Phi}_0(\vet{x})=\vet{x}$ and $\partial_t\bm{\Phi}_t(\vet{x})=\vet{F}(\bm{\Phi}_t(\vet{x}))$. The standard local flow theorem ensures a $C^1$ dependence on the initial point (see \citep{loomis,lee}). Differentiating the flow equation with respect to the initial point gives the variational equation by the chain rule:
+\begin{equation}\label{eq:flow-variation}
+\frac{\mathrm{d}}{\mathrm{d}t}\op{D}\bm{\Phi}_t(\vet{x})
+=\op{D}\vet{F}(\bm{\Phi}_t(\vet{x}))\op{D}\bm{\Phi}_t(\vet{x}).
+\end{equation}
+For sufficiently small $t$ the matrix $\mat{M}(t)=\mat{J}_{\bm\Phi_t}(\vet{x})$ is invertible, with $\mat{M}(0)=\mat{I}_n$. Jacobi's formula for the derivative of a determinant (obtained by differentiating its multilinear column expansion) states that
+\begin{equation}\label{eq:jacobi-det}
+\frac{\mathrm{d}}{\mathrm{d}t}\det\mat{M}=\det\mat{M}\,\tr\!\left(\mat{M}^{-1}\frac{\mathrm{d}\mat{M}}{\mathrm{d}t}\right).
+\end{equation}
+Substituting the matrix representation of \eqref{eq:flow-variation} into this formula and using cyclic invariance of the trace yields Liouville's formula:
+\begin{equation}\label{eq:liouville}
+\frac{\mathrm{d}}{\mathrm{d}t}\det\mat{J}_{\bm\Phi_t}(\vet{x})
+=(\Div\vet{F})(\bm{\Phi}_t(\vet{x}))\det\mat{J}_{\bm\Phi_t}(\vet{x}).
+\end{equation}
+The determinant is initially one and remains positive on the local flow interval. By the change-of-variables theorem \eqref{eq:pre-mudanca-int}, the transported volume of a bounded measurable region $E$ with compact closure in the flow domain is $\int_E\det\mat{J}_{\bm\Phi_t}(\vet{x})\,\mathrm{d}^nx$. Thus the divergence is the instantaneous relative rate of change of the local volume factor; at $t=0$ the rate of change of the region's volume is $\int_E\Div\vet{F}(\vet{x})\,\mathrm{d}^nx$. In particular, a divergence-free field preserves volume while its flow is defined.
+
+We now derive \eqref{eq:polar-div}. In polar coordinates, a trajectory of the flow is $(\rho(t),\vartheta(t))$ with $\rho'=F^r$ and $\vartheta'=F^\theta$. Let $q(t)$ be the determinant of the Jacobian of the flow written in the coordinates $(r,\theta)$. Applying \eqref{eq:liouville} to this coordinate flow gives $q(0)=1$ and $q'(0)=\partial_rF^r+\partial_\theta F^\theta$. The Euclidean area element is $r\,\mathrm{d}r\,\mathrm{d}\theta$ by \eqref{eq:polar-area}, so a small coordinate patch based at radius $\rho(0)=r$ is transported to a patch whose Euclidean area is multiplied by $\rho(t)q(t)/\rho(0)$. Differentiating at $t=0$ gives the relative rate
+\[
+\frac{\rho'(0)}{\rho(0)}+q'(0)=\frac{F^r}{r}+\partial_rF^r+\partial_\theta F^\theta=\frac1r\partial_r(rF^r)+\partial_\theta F^\theta,
+\]
+which is \eqref{eq:polar-div}.
+
+\subsection{Antisymmetric part and curl}\label{sub:rot}
+The Jacobian of a vector field $\vet{F}:U\subset\R^n\to\R^n$ admits a unique decomposition into symmetric and antisymmetric parts. The latter captures the infinitesimal rotational component of the local derivative. We work in a canonical orthonormal basis. In a nonorthonormal basis with Gram matrix $\mat{G}$, the adjoint of a linear map with matrix $\mat{J}$ is represented by $\mat{G}^{-1}\mat{J}^{\mathsf T}\mat{G}$ instead of the transpose.
+
+\begin{definicao}[Symmetric and antisymmetric parts]\label{def:decomp}
+We define the symmetric and antisymmetric matrices of the derivative by
+\begin{align}
+\mat{S}_{\vet F}(\vet{x})&=\frac12\bigl(\mat{J}_{\vet F}(\vet{x})+\mat{J}_{\vet F}(\vet{x})^{\mathsf T}\bigr),\label{eq:sim}\\
+\mat{A}_{\vet F}(\vet{x})&=\frac12\bigl(\mat{J}_{\vet F}(\vet{x})-\mat{J}_{\vet F}(\vet{x})^{\mathsf T}\bigr).\label{eq:anti}
+\end{align}
+\end{definicao}
+Both matrices have the same size as the Jacobian.
+It follows directly from \eqref{eq:sim} and \eqref{eq:anti} that $\mat{S}_{\vet F}^{\mathsf T}=\mat{S}_{\vet F}$ and $\mat{A}_{\vet F}^{\mathsf T}=-\mat{A}_{\vet F}$. Adding the two expressions recovers the full derivative:
+\begin{equation}\label{eq:decomp}
+\mat{J}_{\vet F}=\mat{S}_{\vet F}+\mat{A}_{\vet F}.
+\end{equation}
+The antisymmetric part takes values in the vector space $\Anti_n(\R)$ of $n\times n$ antisymmetric matrices. Their diagonal entries vanish, and each entry above the diagonal determines the corresponding entry below it. Counting these independent entries gives
+\begin{equation}\label{eq:dimanti}
+\dim\Anti_n(\R)=\frac{n(n-1)}2.
+\end{equation}
+For $n=1$ the antisymmetric part vanishes. For $n=2$ there is one independent entry; for a field with components $F_1,F_2$, the scalar curl is $w=\partial_xF_2-\partial_yF_1$ and the corresponding matrix satisfies
+\begin{equation}\label{eq:curl-2d}
+2\mat{A}_{\vet F}=\begin{pmatrix}0&-w\\w&0\end{pmatrix}.
+\end{equation}
+The dimension count \eqref{eq:dimanti} gives $n(n-1)/2=n$ for positive $n$ precisely when $n=3$, so only in three dimensions do the independent entries of an antisymmetric matrix match the components of a vector.
+
+\begin{definicao}[Curl in three dimensions]\label{def:rot}
+For a $C^1$ field $\vet{F}=(F_1,F_2,F_3)^{\mathsf T}$, the curl is the vector field given by
+\begin{equation}\label{eq:curl}
+\curl \vet{F}=\nabla\times \vet{F}=\begin{pmatrix}
+\partial_y F_3-\partial_z F_2\\
+\partial_z F_1-\partial_x F_3\\
+\partial_x F_2-\partial_y F_1
+\end{pmatrix}.
+\end{equation}
+\end{definicao}
+Its components record the differences of the off-diagonal partial derivatives.
+The convention of \eqref{eq:jac} gives $[\mat{J}_{\vet F}]_{ij}=\partial_{x_j}F_i$. Writing $\vet{w}=\nabla\times\vet{F}$, direct comparison of the off-diagonal entries yields
+\begin{equation}\label{eq:cross}
+2\mat{A}_{\vet F}=\begin{pmatrix}0&-w_3&w_2\\w_3&0&-w_1\\-w_2&w_1&0\end{pmatrix},\qquad 2\mat{A}_{\vet F}\vet{v}=\vet{w}\times \vet{v}.
+\end{equation}
+Thus the cross-product matrix of the curl is twice the antisymmetric part. The curl is an axial vector (pseudovector), because its identification through the cross product depends on the orientation of $\R^3$. In arbitrary dimension the antisymmetric part remains a valid object without any three-dimensional cross product.
+
+\begin{observacao}[Differential forms]\label{rem:forms}
+This remark is addressed to readers familiar with differential forms. Let $\vet{F}^{\flat}=\sum_jF_j\,\mathrm{d}x^j$ be the one-form associated with $\vet{F}$ by the Euclidean inner product. Its exterior derivative is the two-form
+\[
+\mathrm{d}\vet{F}^{\flat}=\sum_{i<j}(\partial_iF_j-\partial_jF_i)\,\mathrm{d}x^i\wedge\mathrm{d}x^j .
+\]
+Its coefficient matrix $[\mathrm{d}\vet{F}^{\flat}]_{ij}=\partial_iF_j-\partial_jF_i$ satisfies
+\[
+[\mathrm{d}\vet{F}^{\flat}]=-2\mat{A}_{\vet F}=2\mat{A}_{\vet F}^{\mathsf T}.
+\]
+In an oriented $n$-dimensional Euclidean space, the Hodge dual of a two-form has degree $n-2$. For $n=3$ it is a one-form, which the inner product identifies with $\curl\vet{F}$; for $n=2$ it is the scalar curl $w$ of \eqref{eq:curl-2d}.
+\end{observacao}
+
+\begin{exemplo}[Rotation, dilation, and shear]\label{ex:flow-fields}
+Compute $\mat{J}_{\vet F}$, $\mat{S}_{\vet F}$, $\mat{A}_{\vet F}$, $\Div\vet{F}$, and $\curl\vet{F}$ for the fields $\vet{F}(\vet{x})=\bm{\upomega}\times\vet{x}$ with constant $\bm{\upomega}$, $\vet{F}(\vet{x})=\vet{x}$, and $\vet{F}(x,y,z)=(y,0,0)^{\mathsf T}$ in $\R^3$.
+\end{exemplo}
+\begin{solucao}
+For rigid rotation, let $\bm{\upomega}=(\omega_1,\omega_2,\omega_3)^{\mathsf T}$. The field is linear, so Proposition~\ref{prop:linear} identifies its derivative with the cross-product map. The associated matrix is antisymmetric:
+\begin{equation}\label{eq:rotation-jac}
+\mat{J}_{\vet F}=[\bm{\upomega}]_\times=
+\begin{pmatrix}0&-\omega_3&\omega_2\\\omega_3&0&-\omega_1\\-\omega_2&\omega_1&0\end{pmatrix}.
+\end{equation}
+Its symmetric part and trace vanish; using \eqref{eq:cross}, we obtain
+\begin{equation}\label{eq:rotation-results}
+\mat{S}_{\vet F}=\mat{0}_{3\times3},\quad
+\mat{A}_{\vet F}=[\bm{\upomega}]_\times,\quad
+\Div\vet{F}=0,\quad \curl\vet{F}=2\bm{\upomega}.
+\end{equation}
+This confirms the factor of two in the relation between the antisymmetric part and curl. For dilation, the derivative is the identity, so its symmetric part equals the full Jacobian and its antisymmetric part vanishes:
+\begin{equation}\label{eq:dilation-results}
+\begin{gathered}
+\mat{J}_{\vet F}=\mat{S}_{\vet F}=\mat{I}_3,\qquad
+\mat{A}_{\vet F}=\mat{0}_{3\times3},\\
+\Div\vet{F}=3,\qquad \curl\vet{F}=\vet{0}.
+\end{gathered}
+\end{equation}
+The divergence agrees with the local volume factor $e^{3t}$ of the dilation flow $\bm{\Phi}_t(\vet{x})=e^t\vet{x}$. For the shear field, differentiating its first component with respect to $y$ gives the only nonzero Jacobian entry. Symmetrizing and antisymmetrizing gives
+\begin{equation}\label{eq:shear-matrices}
+\begin{gathered}
+\mat{J}_{\vet F}=\begin{pmatrix}0&1&0\\0&0&0\\0&0&0\end{pmatrix},\qquad
+\mat{S}_{\vet F}=\tfrac12\begin{pmatrix}0&1&0\\1&0&0\\0&0&0\end{pmatrix},\\
+\mat{A}_{\vet F}=\tfrac12\begin{pmatrix}0&1&0\\-1&0&0\\0&0&0\end{pmatrix}.
+\end{gathered}
+\end{equation}
+Taking the trace and applying the curl formula gives
+\begin{equation}\label{eq:shear-results}
+\Div\vet{F}=0,\qquad \curl\vet{F}=(0,0,-1)^{\mathsf T}.
+\end{equation}
+Both symmetric and antisymmetric parts are nonzero. The flow lines are straight, since $y$ and $z$ are constant along the flow and $x(t)=x(0)+ty(0)$; nevertheless the antisymmetric part and curl do not vanish.
+\end{solucao}
+These fields separate pure antisymmetry, pure dilation, and shear, showing that divergence and curl characterize different components of the local derivative.
+
+\subsection{Exercises}\label{sub:exercises3}
+The following exercises concern the action of differential operators, volume change, and the symmetric and antisymmetric parts of a derivative. Appendix~\ref{app:answers} provides answers and hints.
+
+\begin{exercicio}\label{exr:gradient}
+Compute the Euclidean gradient of $\varphi(x,y,z)=x^2y+e^z$ and its value at $(1,2,0)$.
+\end{exercicio}
+\begin{exercicio}\label{exr:divcurl}
+For $\vet{F}(x,y,z)=(xy,yz,zx)^{\mathsf T}$, compute its divergence and curl.
+\end{exercicio}
+\begin{exercicio}\label{exr:divproduct}
+Let $\varphi\in C^1(U,\R)$ and $\vet{F}\in C^1(U,\R^n)$, with $U\subset\R^n$ open. Prove that $\Div(\varphi\vet{F})=\langle\nabla\varphi,\vet{F}\rangle+\varphi\Div\vet{F}$.
+\end{exercicio}
+\begin{exercicio}\label{exr:divcurlzero}
+Prove that $\Div(\curl\vet{F})=0$ for every $C^2$ vector field on an open subset of $\R^3$.
+\end{exercicio}
+\begin{exercicio}\label{exr:curlgrad}
+Prove that $\curl(\nabla\varphi)=\vet{0}$ for a scalar function $\varphi\in C^2(U,\R)$, where $U\subset\R^3$ is open.
+\end{exercicio}
+\begin{exercicio}\label{exr:decomp}
+For $\vet{F}(x,y,z)=(-y,x,2z)^{\mathsf T}$, find the Jacobian, its symmetric and antisymmetric parts, its divergence, and its curl.
+\end{exercicio}
+\begin{exercicio}\label{exr:polar-div}
+Compute the divergence in polar coordinates for $F^r=r^2$ and $F^\theta=\sin\theta$ on a regular polar coordinate domain. Use coordinate components, not orthonormal components.
+\end{exercicio}
+\begin{exercicio}\label{exr:volume}
+Let $\vet{F}(\vet{x})=\lambda\vet{x}$ on $\R^n$, with $\lambda\in\R$. Determine its flow, the determinant of the flow Jacobian, and the volume of a transported bounded measurable region in terms of its initial volume. Verify Liouville's formula.
+\end{exercicio}
+
+\section{Concluding remarks}\label{sec:conclusion}
+Differentiation associates a linear map with a nonlinear map at a point, and coordinate bases represent this derivative by a Jacobian matrix. An inner product identifies scalar derivatives with gradients, while the trace and antisymmetric part of the derivative of a vector field lead to divergence and curl. The flow interpretation relates the divergence to local volume change. The second derivative extends the linear approximation to quadratic order, and motivates higher derivatives and Taylor's formula. The inverse and implicit function theorems use the derivative to establish local invertibility and solve constraints. Finally, Gauss's divergence theorem and Stokes's theorem connect the local differential operators studied here with integrals over boundaries \citep{rudin,loomis,spivak,munkres,hubbard,lee}.
+
+\appendix
+\section{Review of integration}\label{app:integration}
+This appendix reviews iterated integrals, volume integrals, and scalar and vector line integrals. The examples supplement the differential material and provide the integration framework for the change-of-variables formula \eqref{eq:pre-mudanca-int} and the integral theorems mentioned in Section~\ref{sec:conclusion}.
+
+\subsection{Double and volume integrals}\label{subsub:integrais-mult}
+The definite integral of a real function on an interval describes its accumulation over that interval. The fundamental theorem of calculus gives $\int_a^b f(x)\,\mathrm{d}x=F(b)-F(a)$ when $f$ is continuous and $F'=f$. Integration over a region generalizes this construction to several variables. For a continuous function $g$ on the rectangle $Q=[a,b]\times[c,d]$, Fubini's theorem gives the iterated representation
+\begin{equation}\label{eq:pre-fubini}
+\iint_Q g(x,y)\,\mathrm{d}x\,\mathrm{d}y
+=\int_a^b\left(\int_c^d g(x,y)\,\mathrm{d}y\right)\mathrm{d}x.
+\end{equation}
+The inner integral treats $x$ as constant. Nonrectangular regions may require limits depending on other coordinates. If $g$ is continuously differentiable on a neighborhood of $Q$, the fundamental theorem of calculus also gives, at each fixed $y$,
+\begin{equation}\label{eq:pre-tfc}
+\int_a^b \pd{g}{x}(x,y)\,\mathrm{d}x=g(b,y)-g(a,y),\qquad y\in[c,d].
+\end{equation}
+Integration of the partial derivative thus recovers a difference of boundary values; this principle underlies the integral identities of vector calculus.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Double integral over a triangular region]\label{ex:pre-dupla}
+Compute $\iint_\Omega(x+y)\,\mathrm{d}A$, where $\Omega=\{(x,y):x\ge0,\ y\ge0,\ x+y\le1\}$ and $\mathrm{d}A=\mathrm{d}x\,\mathrm{d}y$.
+\end{exemplo}
+\begin{solucao}
+For $0\le x\le1$, the variable $y$ ranges over $[0,1-x]$. Integrating first in $y$ and then in $x$ yields
+\begin{align}
+\iint_\Omega(x+y)\,\mathrm{d}A
+&=\int_0^1\int_0^{1-x}(x+y)\,\mathrm{d}y\,\mathrm{d}x\label{eq:pre-dupla-iter}\\
+&=\int_0^1\left(x(1-x)+\frac{(1-x)^2}{2}\right)\mathrm{d}x\label{eq:pre-dupla-int}\\
+&=\int_0^1\frac{1-x^2}{2}\,\mathrm{d}x=\frac13.\label{eq:pre-dupla-res}
+\end{align}
+The integral accumulates the density $x+y$ over the triangle. The area itself would correspond to the constant integrand one.
+\end{solucao}
+Figure~\ref{fig:pre-integral} depicts the variable integration limits. In three dimensions an analogous calculation first integrates along segments parallel to an axis and then over the projection of the region onto the plane of the remaining coordinates.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=4.0cm,y=4.0cm,>=Latex,font=\small]
+\fill[accent!12] (0,0)--(1,0)--(0,1)--cycle;
+\draw[->,ink] (-.07,0)--(1.2,0) node[right,fill=white,inner sep=1pt] {$x$};
+\draw[->,ink] (0,-.07)--(0,1.18) node[above,fill=white,inner sep=1pt] {$y$};
+\draw[accent,thick] (0,1)--(1,0) node[pos=.46,above right,fill=white,inner sep=1pt] {$y=1-x$};
+\draw[dashed,muted] (.42,0)--(.42,.58)--(0,.58);
+\draw[<->,ink,thick] (.42,.015)--(.42,.565);
+\node[below] at (.42,0) {$x$};\node[left] at (0,.58) {$1-x$};
+\node[below] at (1,0) {$1$};\node[left] at (0,1) {$1$};
+\node[accent] at (.19,.2) {$\Omega$};
+\end{tikzpicture}
+\caption{Triangular region in Example~\ref{ex:pre-dupla}. For fixed $x\in[0,1]$, the inner integral traverses the vertical segment from $y=0$ to $y=1-x$.}\label{fig:pre-integral}
+\end{figure}
+\FloatBarrier
+
+A volume integral in Cartesian coordinates has the form $\iiint_\Omega g(x,y,z)\,\mathrm{d}V$, with $\mathrm{d}V=\mathrm{d}x\,\mathrm{d}y\,\mathrm{d}z$. If $g=1$, the integral gives the volume of the three-dimensional region $\Omega$; if $g$ is a mass density, the integral gives the total mass.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Volume of a tetrahedron]\label{ex:pre-volume}
+Determine the volume of the tetrahedron $\Omega=\{(x,y,z):x,y,z\ge0,\ x+y+z\le1\}$.
+\end{exemplo}
+\begin{solucao}
+The projection onto the $xy$-plane is the triangle of Example~\ref{ex:pre-dupla}. At each point of the projection, $z$ varies from $0$ to $1-x-y$. Thus
+\begin{align}
+\vol(\Omega)&=\int_0^1\int_0^{1-x}\int_0^{1-x-y}1\,\mathrm{d}z\,\mathrm{d}y\,\mathrm{d}x\label{eq:pre-vol-iter}\\
+&=\int_0^1\int_0^{1-x}(1-x-y)\,\mathrm{d}y\,\mathrm{d}x\label{eq:pre-vol-dupla}\\
+&=\frac12\int_0^1(1-x)^2\,\mathrm{d}x=\frac16.\label{eq:pre-vol-res}
+\end{align}
+This agrees with one third of the product of the base area $1/2$ and height $1$.
+\end{solucao}
+For non-Cartesian coordinates, the volume element includes the Jacobian factor of \eqref{eq:pre-mudanca-int}; the determinant of the local linear approximation determines the change in volume. Section~\ref{sub:jacobiana} illustrates this factor for polar coordinates.
+
+\subsection{Line integrals}\label{subsub:linha}
+Let $\curva:[a,b]\to\R^n$ be a $C^1$ parametrization of an oriented curve $C$, regular in the interior of the interval. Its velocity is $\curva'(t)$ and the arc-length element is $\mathrm{d}s=\norm{\curva'(t)}\,\mathrm{d}t$. For a continuous scalar function $f$ on $C$, the scalar line integral is defined by
+\begin{equation}\label{eq:pre-linha-escalar}
+\int_C f\,\mathrm{d}s=\int_a^b f(\curva(t))\norm{\curva'(t)}\,\mathrm{d}t.
+\end{equation}
+With $f=1$ this gives arc length for a simple curve, or length counted with multiplicity if the parametrization retraces the curve. For a continuous vector field $\vet{F}$, the oriented line integral, also called the work integral, is
+\begin{equation}\label{eq:pre-linha-vet}
+\int_C\vet{F}\cdot\mathrm{d}\vet{x}
+=\int_a^b\langle\vet{F}(\curva(t)),\curva'(t)\rangle\,\mathrm{d}t.
+\end{equation}
+Reversing the orientation leaves the scalar integral unchanged and reverses the sign of the work integral: the former depends on the speed and the latter on the directed velocity.
+
+\Needspace{8\baselineskip}
+\begin{exemplo}[Scalar and vector line integrals]\label{ex:pre-linha}
+Consider the parabola arc parametrized by $\curva(t)=(t,t^2)^{\mathsf T}$, $0\le t\le1$. Compute $\int_Cx\,\mathrm{d}s$ and $\int_C\vet{F}\cdot\mathrm{d}\vet{x}$ for $\vet{F}(x,y)=(y,x)^{\mathsf T}$.
+\end{exemplo}
+\begin{solucao}
+The velocity is $\curva'(t)=(1,2t)^{\mathsf T}$, of norm $\sqrt{1+4t^2}$. The scalar integral is therefore
+\begin{equation}\label{eq:pre-linha-escalar-ex}
+\int_C x\,\mathrm{d}s=\int_0^1 t\sqrt{1+4t^2}\,\mathrm{d}t
+=\frac{5\sqrt5-1}{12}.
+\end{equation}
+The last equality uses the substitution $u=1+4t^2$. For the vector integral, $\vet{F}(\curva(t))=(t^2,t)^{\mathsf T}$; substituting this field and the velocity into \eqref{eq:pre-linha-vet} gives
+\begin{equation}\label{eq:pre-linha-vet-ex}
+\int_C\vet{F}\cdot\mathrm{d}\vet{x}=\int_0^1(t^2+2t^2)\,\mathrm{d}t=1.
+\end{equation}
+The two integrals differ because their integrands involve different geometric quantities along the same curve.
+\end{solucao}
+Here $\vet{F}$ is the gradient of $\varphi(x,y)=xy$. The chain rule gives the work integral directly as $\int_C\vet{F}\cdot\mathrm{d}\vet{x}=\varphi(1,1)-\varphi(0,0)=1$. This is the fundamental theorem for line integrals. Gauss's divergence theorem and Stokes's theorem generalize the relation between differential operators and boundary integrals \citep{apostol,spivak,munkres,hubbard}.
+
+\section{Answers and hints}\label{app:answers}
+The solutions below provide the main computational steps and arguments for the exercises in Sections~\ref{sec:derivadas} and~\ref{sec:operadores}. The numbering refers to the exercise statements.
+
+\subsection{Derivatives of maps}
+\noindent\textbf{Exercise~\ref{exr:product}.} Write $f(\vet{a}+\vet{h})=f(\vet{a})+\op{D}f(\vet{a})\vet{h}+r_f(\vet{h})$ and similarly for $g$. Multiplying the expansions gives $(fg)(\vet{a}+\vet{h})=(fg)(\vet{a})+[g(\vet{a})\op{D}f(\vet{a})+f(\vet{a})\op{D}g(\vet{a})]\vet{h}+R(\vet{h})$, with
+\[
+\begin{aligned}
+R(\vet{h})={}&f(\vet{a})r_g(\vet{h})+g(\vet{a})r_f(\vet{h})\\
+&+\bigl(\op{D}f(\vet{a})\vet{h}+r_f(\vet{h})\bigr)\bigl(\op{D}g(\vet{a})\vet{h}+r_g(\vet{h})\bigr).
+\end{aligned}
+\]
+The first two terms are $o(\norm{\vet{h}})$. Each factor of the product is bounded by a constant times $\norm{\vet{h}}$ near $\vet{0}$ (Proposition~\ref{prop:continuity}), so the product is bounded by a constant times $\norm{\vet{h}}^2$. Hence $R(\vet{h})=o(\norm{\vet{h}})$.
+
+\noindent\textbf{Exercise~\ref{exr:absxy}.} The function vanishes along both coordinate axes, so the only possible derivative is zero. Along $\vet{h}=(t,t)^{\mathsf T}$ with $t\ne0$, the error ratio equals $\abs t/(\sqrt2\abs t)=1/\sqrt2$, which does not tend to zero.
+
+\noindent\textbf{Exercise~\ref{exr:jac}.} Differentiate each component and evaluate at $(0,2)$ to obtain the matrix and its action:
+\begin{equation}\label{eq:ans-jac}
+\mat{J}_{\vet f}(0,2)=\begin{pmatrix}2&0\\1&0\\0&4\end{pmatrix},\qquad
+\op{D}\vet{f}(0,2)\vet{h}=(2,1,-4)^{\mathsf T}.
+\end{equation}
+The three output components are the products of the rows with $(1,-1)^{\mathsf T}$.
+
+\noindent\textbf{Exercise~\ref{exr:direct}.} Expanding the squares gives the linear part $2\langle\vet{a},\vet{h}\rangle$ and remainder $\norm{\vet{h}}^2$. The relative error equals $\norm{\vet{h}}$, tending to zero.
+
+\noindent\textbf{Exercise~\ref{exr:chain}.} The outer Jacobian at $\vet{f}(x,y)$ is $(2(x+y),1)$ and the inner Jacobian has rows $(1,1)$ and $(y,x)$. Multiplying yields
+\begin{equation}\label{eq:ans-chain}
+\mat{J}_{g\circ\vet f}(x,y)=(2x+3y,3x+2y).
+\end{equation}
+Direct differentiation of $g\circ\vet{f}=x^2+3xy+y^2$ gives the same row.
+
+\noindent\textbf{Exercise~\ref{exr:polar}.} Use the area factor $r$ and integrate over $0<r<R$, $0<\theta<2\pi$:
+\begin{equation}\label{eq:ans-area}
+\int_0^{2\pi}\int_0^R r\,\mathrm{d}r\,\mathrm{d}\theta=\pi R^2.
+\end{equation}
+The excluded origin, cut ray, and circular boundary have area zero; they do not change the integral.
+
+\noindent\textbf{Exercise~\ref{exr:hess}.} The Hessian is constant. With the specified $\mat{P}$, the covariant law gives
+\begin{equation}\label{eq:ans-hess}
+\mat{H}_f=\begin{pmatrix}2&3\\3&4\end{pmatrix},\qquad
+\mat{P}^{\mathsf T}\mat{H}_f\mat{P}=\begin{pmatrix}12&-2\\-2&0\end{pmatrix}.
+\end{equation}
+Substitution $x=u+v$, $y=u-v$ gives $\widetilde f(u,v)=6u^2-2uv$, confirming the transformed Hessian.
+
+\noindent\textbf{Exercise~\ref{exr:directional}.} For $\vet{v}\ne\vet{0}$, the directional derivative is $v_1^3/(v_1^2+v_2^2)$, and it is zero in the zero direction. Its values on $(1,0)^{\mathsf T}$ and $(0,1)^{\mathsf T}$ are $1$ and $0$, while its value on their sum is $1/2$; therefore it is not linear. The bound $\abs{f(x,y)}\le\abs{x}$ gives continuity at the origin. Proposition~\ref{prop:directional} rules out differentiability.
+
+\subsection{Differential operators}
+\noindent\textbf{Exercise~\ref{exr:gradient}.} The gradient is $(2xy,x^2,e^z)^{\mathsf T}$, hence $(4,1,1)^{\mathsf T}$ at $(1,2,0)$.
+
+\noindent\textbf{Exercise~\ref{exr:divcurl}.} Differentiate the components of the field to obtain $\Div\vet{F}=y+z+x$ and $\curl\vet{F}=(-y,-z,-x)^{\mathsf T}$.
+
+\noindent\textbf{Exercise~\ref{exr:divproduct}.} By the product rule for partial derivatives, $\partial_j(\varphi F_j)=(\partial_j\varphi)F_j+\varphi\,\partial_jF_j$. Summing over $j$ gives $\sum_j(\partial_j\varphi)F_j+\varphi\sum_j\partial_jF_j=\langle\nabla\varphi,\vet{F}\rangle+\varphi\Div\vet{F}$.
+
+\noindent\textbf{Exercise~\ref{exr:divcurlzero}.} Expand the divergence of the three curl components. The resulting expression groups into differences of mixed partial derivatives:
+\begin{equation}\label{eq:ans-divcurl}
+\begin{aligned}
+\Div(\curl\vet{F})={}&(\partial_x\partial_y-\partial_y\partial_x)F_3\\
+&+(\partial_z\partial_x-\partial_x\partial_z)F_2\\
+&+(\partial_y\partial_z-\partial_z\partial_y)F_1=0.
+\end{aligned}
+\end{equation}
+Every term vanishes by Schwarz's theorem and the $C^2$ hypothesis.
+
+\noindent\textbf{Exercise~\ref{exr:curlgrad}.} The Jacobian of the gradient in Cartesian coordinates is the Hessian, which is symmetric by Schwarz's theorem. Its antisymmetric part is zero, and \eqref{eq:cross} gives zero curl.
+
+\noindent\textbf{Exercise~\ref{exr:decomp}.} Differentiating the linear field and applying the symmetric and antisymmetric decomposition yields
+\begin{equation}\label{eq:ans-decomp}
+\begin{gathered}
+\mat{J}_{\vet F}=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&2\end{pmatrix},\quad
+\mat{S}_{\vet F}=\diag(0,0,2),\\
+\mat{A}_{\vet F}=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix},\quad
+\Div\vet{F}=2,\quad \curl\vet{F}=(0,0,2)^{\mathsf T}.
+\end{gathered}
+\end{equation}
+The symmetric part gives the axial dilation, and the antisymmetric part describes rotation about the $z$-axis.
+
+\noindent\textbf{Exercise~\ref{exr:polar-div}.} Substitute into \eqref{eq:polar-div}: $r^{-1}\partial_r(r^3)+\partial_\theta(\sin\theta)=3r+\cos\theta$.
+
+\noindent\textbf{Exercise~\ref{exr:volume}.} The flow is $\bm{\Phi}_t(\vet{x})=e^{\lambda t}\vet{x}$, with Jacobian $e^{\lambda t}\mat{I}_n$, determinant $e^{n\lambda t}$, and transported volume $e^{n\lambda t}\vol(E)$. Its determinant has derivative $n\lambda e^{n\lambda t}$, consistent with $\Div\vet{F}=n\lambda$.
+
+\Needspace{20\baselineskip}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{limaalgebra} E. L. Lima. \emph{Álgebra linear}. Rio de Janeiro: Instituto de Matemática Pura e Aplicada (IMPA).
+% TODO: verify edition and year.
+\bibitem{axler} S. Axler. \emph{Linear Algebra Done Right}, 4th ed., Undergraduate Texts in Mathematics. Cham: Springer, 2024. Open access.
+\bibitem{greub} W. Greub. \emph{Multilinear Algebra}, 2nd ed. New York: Springer-Verlag, 1978.
+\bibitem{lima} E. L. Lima. \emph{Curso de Análise}, vol.~2. Rio de Janeiro: Instituto de Matemática Pura e Aplicada (IMPA).
+% TODO: verify edition and year.
+\bibitem{apostol} T. M. Apostol. \emph{Calculus}, vol.~2, 2nd ed. New York: John Wiley \& Sons, 1969.
+\bibitem{spivak} M. Spivak. \emph{Calculus on Manifolds: A Modern Approach to Classical Theorems of Advanced Calculus}. New York: W. A. Benjamin, 1965.
+\bibitem{munkres} J. R. Munkres. \emph{Analysis on Manifolds}. Redwood City: Addison-Wesley, 1991.
+\bibitem{rudin} W. Rudin. \emph{Principles of Mathematical Analysis}, 3rd ed. New York: McGraw-Hill, 1976.
+\bibitem{loomis} L. H. Loomis and S. Sternberg. \emph{Advanced Calculus}, rev. ed. Boston: Jones and Bartlett, 1990.
+\bibitem{hubbard} J. H. Hubbard and B. B. Hubbard. \emph{Vector Calculus, Linear Algebra, and Differential Forms: A Unified Approach}, 5th ed. Ithaca: Matrix Editions, 2015.
+\bibitem{lee} J. M. Lee. \emph{Introduction to Smooth Manifolds}, 2nd ed., Graduate Texts in Mathematics 218. New York: Springer, 2013.
+\end{thebibliography}
+\end{document}
